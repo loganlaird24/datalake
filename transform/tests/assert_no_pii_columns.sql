@@ -11,3 +11,7 @@ where table_schema in ('staging', 'intermediate', 'marts')
   -- restaurant name/address are businesses, not people
   and not (table_name in ('stg_denton__restaurants', 'dim_restaurant', 'fct_health_inspections')
            and lower(column_name) in ('name', 'address'))
+  -- skip dbt's transient build relations (<model>__dbt_tmp/_int/_backup): this test has no refs,
+  -- so it can run while a model is mid-rebuild, and those copies carry the model's columns
+  -- under a name the exemption above doesn't match. The finished model is still checked.
+  and not regexp_matches(table_name, '__dbt_(tmp|int|backup)$')
