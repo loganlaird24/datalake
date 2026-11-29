@@ -54,8 +54,9 @@ daily by a systemd timer: `bin/refresh-denton` → land changed files → geocod
 **How the Denton ingest works** (`ingest/sources/denton.py`): every DataStore resource is pulled
 through `/datastore/dump/<id>` (clean CSV even when the published file is XLSX), gzipped
 deterministically so `land`'s hash dedupe still works, and skipped entirely when CKAN's
-`last_modified` is older than our last landing. Staging reads only the newest copy of each file
-via the `latest_snapshot()` macro, while raw keeps every version.
+`last_modified` is older than our last landing. Each run also records the portal's current
+resource list (`_manifest/listings.parquet`); staging reads only the newest copy of each listed
+resource via the `latest_snapshot()` macro, while raw keeps every version.
 
 **Geocoding** (`ingest/sources/census_geocode.py`, free US Census batch API): the cache in
 `raw/census/geocodes/` is the source of truth, not the API. Each key is sent once, under a pinned

@@ -13,6 +13,8 @@ How it works:
     (resource last_modified vs. the manifest's ingested_at for that origin URL).
   * Files are gzipped deterministically (mtime=0) so land's sha256 dedupe still works; a
     re-published file with identical content is skipped.
+  * Each run records the package's current resource list in _manifest/listings.parquet;
+    staging reads only those resources (see transform/macros/latest_snapshot.sql).
   * Datasets with personal data about private individuals land under private/ (never in git/CI);
     their staging models drop those columns.
 """
@@ -106,8 +108,42 @@ def download_gz(url: str, dest: Path, retries: int = 3) -> None:
             time.sleep(5 * attempt)
 
 
+def listings_path() -> Path:
+    return lake_root() / "_manifest" / "listings.parquet"
+
+
+def write_listing(dataset: str, rows: list[dict]) -> None:
+    """Replace this dataset's rows in _manifest/listings.parquet with what CKAN lists right now.
+
+    Staging's latest_snapshot() reads only resources in the current listing, keyed by resource
+    (origin URL), so two resources with the same name both count, and a resource the city
+    deleted or re-created under a new id stops counting instead of doubling rows.
+    """
+    path = listings_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".parquet.tmp")
+    con = duckdb.connect()
+    con.execute("CREATE TABLE new (source VARCHAR, dataset VARCHAR, resource_id VARCHAR, "
+                "name VARCHAR, origin VARCHAR, listed_at TIMESTAMP)")
+    con.executemany("INSERT INTO new VALUES (?, ?, ?, ?, ?, ?)",
+                    [[r["source"], r["dataset"], r["resource_id"], r["name"], r["origin"],
+                      r["listed_at"]] for r in rows])
+    keep = (f"SELECT * FROM read_parquet('{path}') WHERE NOT (source = 'denton' AND dataset = ?)"
+            if path.exists() else "SELECT * FROM new WHERE false")
+    con.execute(f"COPY ({keep} UNION ALL BY NAME SELECT * FROM new ORDER BY source, dataset, name)"
+                f" TO '{tmp}' (FORMAT parquet)", [dataset] if path.exists() else [])
+    tmp.replace(path)  # atomic swap
+
+
 def land_dataset(name: str, package: str, private: bool, force: bool) -> tuple[int, int, int]:
     pkg = ckan("package_show", id=package)
+    now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
+    listing = [
+        {"source": "denton", "dataset": name, "resource_id": res["id"],
+         "name": res.get("name") or res["id"], "listed_at": now,
+         "origin": f"{BASE}/datastore/dump/{res['id']}?format=csv"}
+        for res in pkg["resources"] if res.get("datastore_active")
+    ]
     landed = skipped = failed = 0
     for res in pkg["resources"]:
         if not res.get("datastore_active"):
@@ -130,6 +166,11 @@ def land_dataset(name: str, package: str, private: bool, force: bool) -> tuple[i
         except Exception as e:  # noqa: BLE001 - one bad resource shouldn't stop the run
             failed += 1
             print(f"  FAILED {name}/{fname}: {e}", file=sys.stderr)
+    # recorded even if a download failed: the listing is what CKAN publishes, and staging still
+    # falls back to the newest copy we already hold for a resource that failed today. An empty
+    # listing is treated as a CKAN glitch and leaves the previous listing in place.
+    if listing:
+        write_listing(name, listing)
     return landed, skipped, failed
 
 
