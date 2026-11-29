@@ -1,0 +1,67 @@
+version: 2
+
+# City of Denton open data portal (CKAN): https://data.cityofdenton.com
+# Landed by ingest/sources/denton.py as gzipped CSV via the DataStore dump endpoint.
+# Reader options are pinned rather than sniffed: Denton's CSVs mix CRLF and LF line endings,
+# which defeats DuckDB's dialect detection. Everything is read as varchar; staging types it.
+# Staging models wrap these in latest_snapshot() so only the newest copy of each file is used.
+
+sources:
+  - name: denton
+    description: City of Denton open data. Public datasets.
+    meta:
+      external_location: >-
+        read_csv('{{ env_var("LAKE_ROOT") }}/raw/denton/{name}/*/*.csv.gz',
+        all_varchar=true, header=true, delim=',', quote='"', strict_mode=false,
+        union_by_name=true, filename='_src_file', hive_partitioning=false)
+    loaded_at_field: "cast(regexp_extract(_src_file, 'ingested=([0-9-]+)', 1) as timestamp)"
+    tables:
+      - name: crime_current
+        description: Denton PD incidents, 2019-11-06 to present. Refreshed daily. Block-level addresses.
+        freshness:
+          warn_after: {count: 3, period: day}
+          error_after: {count: 7, period: day}
+      - name: crime_historic
+        description: Denton PD incidents, 2008-12 to 2019-11-05. Frozen. Older schema (has location type).
+      - name: health_scores
+        description: >
+          Restaurant health inspection scores, 2010 to present. The published file repeats each
+          inspection hundreds of times (an upstream join fan-out); staging collapses it.
+        freshness:
+          warn_after: {count: 14, period: day}
+      - name: building_permits
+        description: All building permits issued, one file per calendar year (2020 onward).
+        freshness:
+          warn_after: {count: 14, period: day}
+      - name: building_releases
+        description: Building safety release log (utility releases after inspection), 2021 onward.
+      - name: budget_actuals
+        description: Operating budget (approved, modified) vs actuals by account, one file per fiscal year.
+      - name: ap_checks
+        description: Accounts payable check/ACH register, one file per fiscal year.
+      - name: ap_wires
+        description: Accounts payable wire payments, one file per fiscal year.
+      - name: pcard
+        description: Purchasing card transactions, one file per fiscal year. Includes cardholder names (dropped in staging).
+      - name: payroll_costs
+        description: Per-pay-period payroll totals, one file per fiscal year. Column names drift by year.
+      - name: watershed_sensors
+        description: 15-minute water quality sonde readings, one file per site, 2014-2018. Frozen.
+
+  - name: denton_private
+    description: >
+      City of Denton municipal court datasets. Published openly by the city but they contain
+      names, home addresses and ages of private individuals, so raw files land under private/
+      and staging keeps no identifying columns.
+    meta:
+      external_location: >-
+        read_csv('{{ env_var("LAKE_ROOT") }}/private/raw/denton/{name}/*/*.csv.gz',
+        all_varchar=true, header=true, delim=',', quote='"', strict_mode=false,
+        union_by_name=true, filename='_src_file', hive_partitioning=false)
+    tables:
+      - name: traffic_violations
+        description: Traffic violations filed, one file per month (2021-02 onward). Status as of publication.
+      - name: traffic_closed_cases
+        description: Traffic cases closed, one file per month.
+      - name: dsc_list
+        description: Defendants with a driving safety course due.

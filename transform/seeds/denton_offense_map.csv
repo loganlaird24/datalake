@@ -1,0 +1,131 @@
+raw_offense,offense,offense_group,crime_against,nibrs_group
+ALL OTHER OFFENSES,All Other Offenses,All Other Offenses,Society,B
+SIMPLE ASSAULT,Simple Assault,Assault Offenses,Person,A
+OTHER LARCENY,All Other Larceny,Larceny/Theft,Property,A
+DRIVE UNDER INFL,Driving Under the Influence,Driving Under the Influence,Society,B
+SHOPLIFTING,Shoplifting,Larceny/Theft,Property,A
+VANDALISM,Destruction/Damage/Vandalism,Destruction/Damage/Vandalism,Property,A
+THEFT FROM VEH,Theft From Motor Vehicle,Larceny/Theft,Property,A
+DRUG/NARC VIOLATION,Drug/Narcotic Violations,Drug/Narcotic Offenses,Society,A
+INTIMIDATION,Intimidation,Assault Offenses,Person,A
+TRESPASSING,Trespass of Real Property,Trespass of Real Property,Society,B
+THEFT FROM BLDG,Theft From Building,Larceny/Theft,Property,A
+MOTOR VEHICLE THEFT,Motor Vehicle Theft,Motor Vehicle Theft,Property,A
+BURGLARY/B&E,Burglary/Breaking & Entering,Burglary/Breaking & Entering,Property,A
+SWINDLE/CONFIDENCE,False Pretenses/Swindle/Confidence Game,Fraud Offenses,Property,A
+AGGRAVATED ASSAULT,Aggravated Assault,Assault Offenses,Person,A
+CREDIT/ATM FRAUD,Credit Card/ATM Fraud,Fraud Offenses,Property,A
+THEFT OF VEH PARTS,Theft of Motor Vehicle Parts/Accessories,Larceny/Theft,Property,A
+DRUG EQUIP VIOLATION,Drug Equipment Violations,Drug/Narcotic Offenses,Society,A
+DISORDERLY CONDUCT,Disorderly Conduct,Disorderly Conduct,Society,B
+NONVIOL FAMILY OFF,"Family Offenses, Nonviolent","Family Offenses, Nonviolent",Society,B
+IMPERSONATION FRAUD,Impersonation,Fraud Offenses,Property,A
+WEAPON LAW VIOLATION,Weapon Law Violations,Weapon Law Violations,Society,A
+RUNAWAY,Runaway,Runaway,Society,B
+COUNTERFEIT/FORGERY,Counterfeiting/Forgery,Counterfeiting/Forgery,Property,A
+IDENTITY THEFT,Identity Theft,Fraud Offenses,Property,A
+FORCIBLE RAPE,Rape,Sex Offenses,Person,A
+PORNO/OBSCENE MATL,Pornography/Obscene Material,Pornography/Obscene Material,Society,A
+DRUNKENNESS,Drunkenness,Drunkenness,Society,B
+ROBBERY,Robbery,Robbery,Property,A
+FORCIBLE FONDLING,Fondling,Sex Offenses,Person,A
+SEX ASSLT W/ OBJECT,Sexual Assault With An Object,Sex Offenses,Person,A
+STOLEN PROP OFFENSES,Stolen Property Offenses,Stolen Property Offenses,Property,A
+KIDNAPPING/ABDUCTION,Kidnapping/Abduction,Kidnapping/Abduction,Person,A
+WIRE FRAUD,Wire Fraud,Fraud Offenses,Property,A
+ANIMAL CRUELTY,Animal Cruelty,Animal Cruelty,Society,A
+ARSON,Arson,Arson,Property,A
+THEFT FROM VENDING,Theft From Coin-Operated Machine,Larceny/Theft,Property,A
+POCKET-PICKING,Pocket-picking,Larceny/Theft,Property,A
+EMBEZZLEMENT,Embezzlement,Embezzlement,Property,A
+HACKING/COMPUTER INVASION,Hacking/Computer Invasion,Fraud Offenses,Property,A
+MURDER/NONNEG MANS,Murder & Nonnegligent Manslaughter,Homicide Offenses,Person,A
+LIQUOR LAW VIOLATION,Liquor Law Violations,Liquor Law Violations,Society,B
+FORCIBLE SODOMY,Sodomy,Sex Offenses,Person,A
+PROSTITUTION,Prostitution,Prostitution Offenses,Society,A
+PURSE-SNATCHING,Purse-snatching,Larceny/Theft,Property,A
+NEGL MANSLAUGHTER,Negligent Manslaughter,Homicide Offenses,Person,A
+OP/PRO/ASST GAMBLING,Operating/Promoting/Assisting Gambling,Gambling Offenses,Society,A
+WELFARE FRAUD,Welfare Fraud,Fraud Offenses,Property,A
+HUMAN TRAFFICKING/COMMERCIAL SEX ACTS,"Human Trafficking, Commercial Sex Acts",Human Trafficking,Person,A
+BRIBERY,Bribery,Bribery,Property,A
+ASST/PROM PROS.,Assisting or Promoting Prostitution,Prostitution Offenses,Society,A
+HUMAN TRAFFICKING/INVOLUNTARY SERVITUDE,"Human Trafficking, Involuntary Servitude",Human Trafficking,Person,A
+EXTORTION/BLACKMAIL,Extortion/Blackmail,Extortion/Blackmail,Property,A
+PEEPING TOM,Peeping Tom,Peeping Tom,Society,B
+INCEST,Incest,Sex Offenses,Person,A
+GAM EQUIP VIOLATIONS,Gambling Equipment Violations,Gambling Offenses,Society,A
+BAD CHECKS,Bad Checks,Bad Checks,Property,B
+ALL OTHER LARCENY,All Other Larceny,Larceny/Theft,Property,A
+THEFT,All Other Larceny,Larceny/Theft,Property,A
+THEFT UNDER $50.00,All Other Larceny,Larceny/Theft,Property,A
+THEFT>=$50-<$500,All Other Larceny,Larceny/Theft,Property,A
+SHOPLIFTING THEFT $50 > $500,Shoplifting,Larceny/Theft,Property,A
+DESTRUCTIVE/DAMAGE/VANDALISM OF PROPERTY,Destruction/Damage/Vandalism,Destruction/Damage/Vandalism,Property,A
+DESTRUCTIVE/DAMAGE/VANDALISM OF PROP,Destruction/Damage/Vandalism,Destruction/Damage/Vandalism,Property,A
+DESTRUCTIVE/DAMAGE/VANDALISM,Destruction/Damage/Vandalism,Destruction/Damage/Vandalism,Property,A
+CRIMINAL MISCHIEF,Destruction/Damage/Vandalism,Destruction/Damage/Vandalism,Property,A
+THEFT FROM MOTOR VEHICLE,Theft From Motor Vehicle,Larceny/Theft,Property,A
+DRUG/NARCOTIC VIOLATIONS,Drug/Narcotic Violations,Drug/Narcotic Offenses,Society,A
+FALSE PRETENSE/SWINDLE/CONFIDENCE GAME,False Pretenses/Swindle/Confidence Game,Fraud Offenses,Property,A
+FALSE PRETENSE/SWINDLE/CONFIDENCE,False Pretenses/Swindle/Confidence Game,Fraud Offenses,Property,A
+FALSE PRETENSE/SWINDLE,False Pretenses/Swindle/Confidence Game,Fraud Offenses,Property,A
+FALSE PRETENSE,False Pretenses/Swindle/Confidence Game,Fraud Offenses,Property,A
+FALSE/SWINDLE/CONFIDENCE,False Pretenses/Swindle/Confidence Game,Fraud Offenses,Property,A
+SECURE EXECUTION OF DOCUMENT BY DECEPTION,False Pretenses/Swindle/Confidence Game,Fraud Offenses,Property,A
+DRIVING UNDER THE INFLUENCE,Driving Under the Influence,Driving Under the Influence,Society,B
+BURGLARY/BREAKING AND ENTERING,Burglary/Breaking & Entering,Burglary/Breaking & Entering,Property,A
+DRUG EQUIPMENT VIOLATIONS,Drug Equipment Violations,Drug/Narcotic Offenses,Society,A
+DRUG EQUIPMENT VIOLATIONS (MARIJUANA PIPE),Drug Equipment Violations,Drug/Narcotic Offenses,Society,A
+THEFT OF MOTOR VEHICLE PARTS OR ACCESSORIES,Theft of Motor Vehicle Parts/Accessories,Larceny/Theft,Property,A
+THEFT FROM BUILDINGS,Theft From Building,Larceny/Theft,Property,A
+UNAUTHORIZE USE OF A VEHICLE,Motor Vehicle Theft,Motor Vehicle Theft,Property,A
+FRAUD CREDIT CARD/AUTOMATED TELLER MACHINES,Credit Card/ATM Fraud,Fraud Offenses,Property,A
+FRAUD CREDIT CARD/ATM,Credit Card/ATM Fraud,Fraud Offenses,Property,A
+FRAUD CREDIT CARD,Credit Card/ATM Fraud,Fraud Offenses,Property,A
+FORGERY/COUNTERFEITING,Counterfeiting/Forgery,Counterfeiting/Forgery,Property,A
+LIQUOR LAW VIOLATIONS,Liquor Law Violations,Liquor Law Violations,Society,B
+TRESPASS OF REAL PROPERTY,Trespass of Real Property,Trespass of Real Property,Society,B
+CRIMINAL TRESPASS,Trespass of Real Property,Trespass of Real Property,Society,B
+"FAMILY OFFENSES , NONVIOLENT","Family Offenses, Nonviolent","Family Offenses, Nonviolent",Society,B
+FAMILY OFFENSES,"Family Offenses, Nonviolent","Family Offenses, Nonviolent",Society,B
+"FAMILY OFFENSES , VIOLENT",Simple Assault,Assault Offenses,Person,A
+WEAPON LAW VIOLATIONS,Weapon Law Violations,Weapon Law Violations,Society,A
+RAPE,Rape,Sex Offenses,Person,A
+STATUTORY RAPE,Statutory Rape,Sex Offenses,Person,A
+SEXUAL ASSAULT OF CHILD,Sex Offense (Unspecified),Sex Offenses,Person,A
+FONDLING,Fondling,Sex Offenses,Person,A
+SODOMY,Sodomy,Sex Offenses,Person,A
+SEXUAL ASSAULT WITH AN OBJECT,Sexual Assault With An Object,Sex Offenses,Person,A
+PORNOGRAPHY/OBSCENE MATERIAL,Pornography/Obscene Material,Pornography/Obscene Material,Society,A
+THEFT FROM COIN-OPERATED MACHINE OR DEVICE,Theft From Coin-Operated Machine,Larceny/Theft,Property,A
+"STOLEN PROPERTY OFFENSES (RECEIVING, ETC.)",Stolen Property Offenses,Stolen Property Offenses,Property,A
+POCKET PICKING,Pocket-picking,Larceny/Theft,Property,A
+PURSE SNATCHING,Purse-snatching,Larceny/Theft,Property,A
+CURFEW/LOITERING/VAGRANCY VIOLATIONS,Curfew/Loitering/Vagrancy Violations,Curfew/Loitering/Vagrancy Violations,Society,B
+WIRE/COMPUTER/OTHER ELECTRONIC MANIPULATION,Wire Fraud,Fraud Offenses,Property,A
+MURDER & NON-NEGLIGENT MANSLAUGHTER,Murder & Nonnegligent Manslaughter,Homicide Offenses,Person,A
+MURDER NON-NEGLIGENT MANSLAUGHTER,Murder & Nonnegligent Manslaughter,Homicide Offenses,Person,A
+MURDER/MANSLAUGHTER,Murder & Nonnegligent Manslaughter,Homicide Offenses,Person,A
+MANSLAUGHTER BY NEGLIENCE,Negligent Manslaughter,Homicide Offenses,Person,A
+JUSTIFIABLE HOMICIDE,Justifiable Homicide,Homicide Offenses,Person,A
+IMPERSONATION,Impersonation,Fraud Offenses,Property,A
+FRAUD WELFARE,Welfare Fraud,Fraud Offenses,Property,A
+PROSTITUTION OFFENSES,Prostitution,Prostitution Offenses,Society,A
+ASSISTING/PROMOTING PROSTITUTION,Assisting or Promoting Prostitution,Prostitution Offenses,Society,A
+OPERATING/PROMOTING/ASSISTING GAMBLING,Operating/Promoting/Assisting Gambling,Gambling Offenses,Society,A
+GAMBLING EQUIPMENT VIOLATIONS,Gambling Equipment Violations,Gambling Offenses,Society,A
+WORTHLESS CHECKS,Bad Checks,Bad Checks,Property,B
+AGG ROBBERY,Robbery,Robbery,Property,A
+AGGRAVATED ASSAULT- BODILY INJURY,Aggravated Assault,Assault Offenses,Person,A
+ASSAULT,Simple Assault,Assault Offenses,Person,A
+CLASS A ASSAULT,Simple Assault,Assault Offenses,Person,A
+BODILY INJURY,Simple Assault,Assault Offenses,Person,A
+ASSAULT BODILY INJURY,Simple Assault,Assault Offenses,Person,A
+ASSAULT CAUSING BODILY INJURY,Simple Assault,Assault Offenses,Person,A
+ASSAULT FAMILY VIOLENCE WITH BODILY INJURY,Simple Assault,Assault Offenses,Person,A
+SIMPLE ASSAULT-FAMILY VIOLENCE,Simple Assault,Assault Offenses,Person,A
+SIMPLE ASSAULT - FV,Simple Assault,Assault Offenses,Person,A
+SIMPLE ASSAULT (FAMILY VIOLENCE),Simple Assault,Assault Offenses,Person,A
+SIMPLE ASSAULT FAMILY VIOLENCE,Simple Assault,Assault Offenses,Person,A
+SIMPLE ASSAULT ENHANCED,Simple Assault,Assault Offenses,Person,A

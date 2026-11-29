@@ -1,0 +1,14 @@
+version: 2
+
+sources:
+  - name: census
+    description: US Census Bureau geocoder results (https://geocoding.geo.census.gov). Public, no key.
+    meta:
+      external_location: >-
+        read_parquet('{{ env_var("LAKE_ROOT") }}/raw/census/{name}/*/*.parquet',
+        union_by_name=true, filename='_src_file', hive_partitioning=false)
+    tables:
+      - name: geocodes
+        description: >
+          Append-only geocode cache written by ingest/sources/census_geocode.py. One row per
+          (geocode_key, rule_version, benchmark, run). Never re-requested once cached.

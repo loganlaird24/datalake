@@ -36,6 +36,41 @@ cd transform && dbt build
 
 Recurring public sources live in `ingest/sources/` (`uv run python -m ingest.sources.fred`).
 
+## City of Denton
+
+Fourteen datasets from [data.cityofdenton.com](https://data.cityofdenton.com) (CKAN), refreshed
+daily by a systemd timer: `bin/refresh-denton` → land changed files → geocode new addresses →
+`dbt build` → source freshness.
+
+| Domain | Marts | Notes |
+|---|---|---|
+| Public safety | `fct_crime_incidents`, `dim_crime_offense`, `dim_crime_location`, `agg_crime_monthly` | 175k incidents, 2009 to today; two source eras unioned; offenses mapped to NIBRS (`seeds/denton_offense_map.csv`); ~96% of block addresses geocoded |
+| Health | `dim_restaurant`, `fct_health_inspections` | source repeats each inspection ~150x; staging collapses 391k rows to ~2.6k inspections |
+| Development | `fct_building_permits` | sum `construction_value`, not `job_value` (ancillary permits repeat whole-project values) |
+| Finance | `fct_budget_vs_actual`, `fct_city_spending`, `fct_payroll_periods` | FY2025 check register is missing at the source (wire file published in its place) |
+| Environment | `fct_watershed_daily` | creek sondes, 2014-2017, frozen |
+| Court | `fct_traffic_cases` | raw lands under `private/`; no defendant identifiers past staging |
+
+**How the Denton ingest works** (`ingest/sources/denton.py`): every DataStore resource is pulled
+through `/datastore/dump/<id>` (clean CSV even when the published file is XLSX), gzipped
+deterministically so `land`'s hash dedupe still works, and skipped entirely when CKAN's
+`last_modified` is older than our last landing. Staging reads only the newest copy of each file
+via the `latest_snapshot()` macro, while raw keeps every version.
+
+**Geocoding** (`ingest/sources/census_geocode.py`, free US Census batch API): the cache in
+`raw/census/geocodes/` is the source of truth, not the API. Each key is sent once, under a pinned
+benchmark (`Public_AR_ACS2026`) and rule version (`v3`), so a block's coordinates never change
+run to run unless you deliberately bump one of them (`dbt_project.yml` vars + the script
+constant). Hundred-blocks try `NN50, NN51, NN00, NN01` (TIGER ranges are per street side);
+street names are normalized toward TIGER (`STATE LOOP 288`, `I 35E`); approximate matches whose
+direction differs from the input (`E` → `W`) are rejected. Unmatched keys are retried after 90 days.
+
+```bash
+mise exec -- bin/refresh-denton                      # run the whole pipeline now
+systemctl --user list-timers datalake-denton.timer   # next scheduled run
+journalctl --user -u datalake-denton -e              # last run's log
+```
+
 ## Conventions
 
 | Thing | Rule |
@@ -48,12 +83,18 @@ Recurring public sources live in `ingest/sources/` (`uv run python -m ingest.sou
 | Staging models | `stg_<source>__<dataset>`; one per raw dataset; only place types are cast |
 | Mart models | `fct_<event>` / `dim_<entity>`, grouped by domain folder |
 | Tests | every model's primary key gets `unique` + `not_null` |
+| Snapshot sources (whole file republished) | staging wraps the source in `latest_snapshot()` |
+| PII | dropped in staging; `tests/assert_no_pii_columns.sql` fails the build if it leaks |
 
 ## Public vs private
 
 Personal data lands with `--private` under `data/private/` and is modelled only in
 `transform/models/private/` (tagged `private`). Nothing under `data/` is ever in git.
 CI and the public site build with `dbt build --exclude tag:private`.
+
+Public datasets that contain private individuals' details (Denton court data) also land under
+`data/private/`, but their models drop those fields and are tagged `private_raw` rather than
+`private`: the output is publishable, the input is not.
 
 `ingest/samples/sample_bank_transactions.csv` is synthetic and stands in for a real bank export.
 

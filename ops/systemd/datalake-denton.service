@@ -1,0 +1,14 @@
+[Unit]
+Description=Datalake: refresh City of Denton open data (ingest, geocode, dbt build)
+Documentation=file://%h/Work/datalake/README.md
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/Work/datalake
+# mise exec loads .mise.toml: pinned tools, LAKE_ROOT, DBT_PROFILES_DIR, the .venv
+ExecStart=/usr/bin/mise exec -C %h/Work/datalake -- bin/refresh-denton
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=45min

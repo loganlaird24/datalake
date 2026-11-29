@@ -9,4 +9,4 @@ datalake:
       plugins:
         - module: ingest.dbt_lake_dirs
           config:
-            schemas: [staging, private_staging]
+            schemas: [staging, intermediate, private_staging]

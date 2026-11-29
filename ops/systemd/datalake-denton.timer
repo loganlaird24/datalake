@@ -1,0 +1,12 @@
+[Unit]
+Description=Datalake: daily City of Denton refresh
+
+[Timer]
+# Denton refreshes crime overnight and health scores mid-morning UTC; early morning local is
+# after both. Persistent catches up a run missed while the laptop was off.
+OnCalendar=*-*-* 07:15:00
+RandomizedDelaySec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

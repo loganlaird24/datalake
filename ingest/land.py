@@ -85,6 +85,47 @@ def append_manifest(con, manifest: Path, row: dict) -> None:
     tmp.replace(manifest)  # atomic swap
 
 
+def land_file(local: Path, name: str, source: str, dataset: str, *, private: bool = False,
+              force: bool = False, origin: str | None = None) -> Path | None:
+    """Land a local file. Returns the landed path, or None if an identical file was seen before."""
+    for label, val in (("source", source), ("dataset", dataset)):
+        if not NAME_RE.match(val):
+            sys.exit(f"land: --{label} must be lowercase snake_case, got {val!r}")
+
+    root = lake_root()
+    base = root / "private" if private else root
+    today = dt.date.today().isoformat()
+    digest = sha256_of(local)
+    con = duckdb.connect()
+    manifest = manifest_path(root)
+
+    prior = already_landed(con, manifest, source, dataset, digest)
+    if prior and not force:
+        print(f"skip: identical file already landed at {prior}")
+        return None
+
+    dest_dir = base / "raw" / source / dataset / f"ingested={today}"
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    dest = dest_dir / name
+    if dest.exists():  # same name, different content, same day
+        stem, _, ext = name.partition(".")
+        dest = dest_dir / f"{stem}__{digest[:8]}.{ext}"
+    shutil.copy2(local, dest)
+
+    append_manifest(con, manifest, {
+        "ingested_at": dt.datetime.now(dt.timezone.utc).replace(tzinfo=None),
+        "source": source,
+        "dataset": dataset,
+        "private": private,
+        "origin": origin or str(local),
+        "landed_path": str(dest.relative_to(root)),
+        "bytes": dest.stat().st_size,
+        "sha256": digest,
+    })
+    print(f"landed: {dest.relative_to(root)} ({dest.stat().st_size:,} bytes)")
+    return dest
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(prog="land", description=__doc__.splitlines()[0])
     ap.add_argument("src", help="local file path or http(s) URL")
@@ -93,46 +134,13 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--private", action="store_true", help="land under private/ (never published)")
     ap.add_argument("--force", action="store_true", help="land even if the hash was seen before")
     ap.add_argument("--name", help="filename to land as (default: from path/URL)")
+    ap.add_argument("--origin", help="record this as the origin instead of src (e.g. the real URL)")
     a = ap.parse_args(argv)
-
-    for label, val in (("source", a.source), ("dataset", a.dataset)):
-        if not NAME_RE.match(val):
-            sys.exit(f"land: --{label} must be lowercase snake_case, got {val!r}")
-
-    root = lake_root()
-    base = root / "private" if a.private else root
-    today = dt.date.today().isoformat()
 
     with tempfile.TemporaryDirectory() as td:
         local, name = fetch(a.src, Path(td))
-        name = a.name or name
-        digest = sha256_of(local)
-        con = duckdb.connect()
-        manifest = manifest_path(root)
-
-        prior = already_landed(con, manifest, a.source, a.dataset, digest)
-        if prior and not a.force:
-            print(f"skip: identical file already landed at {prior}")
-            return
-
-        dest_dir = base / "raw" / a.source / a.dataset / f"ingested={today}"
-        dest_dir.mkdir(parents=True, exist_ok=True)
-        dest = dest_dir / name
-        if dest.exists():  # same name, different content, same day
-            dest = dest_dir / f"{dest.stem}__{digest[:8]}{dest.suffix}"
-        shutil.copy2(local, dest)
-
-        append_manifest(con, manifest, {
-            "ingested_at": dt.datetime.now(dt.timezone.utc).replace(tzinfo=None),
-            "source": a.source,
-            "dataset": a.dataset,
-            "private": a.private,
-            "origin": a.src,
-            "landed_path": str(dest.relative_to(root)),
-            "bytes": dest.stat().st_size,
-            "sha256": digest,
-        })
-        print(f"landed: {dest.relative_to(root)} ({dest.stat().st_size:,} bytes)")
+        land_file(local, a.name or name, a.source, a.dataset, private=a.private,
+                  force=a.force, origin=a.origin or a.src)
 
 
 if __name__ == "__main__":

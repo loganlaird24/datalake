@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# refresh-denton: the daily City of Denton pipeline, end to end.
+#   1. land changed Denton files            (ingest/sources/denton.py)
+#   2. build what the geocoder needs        (staging -> int_geocode_requests)
+#   3. geocode new crime blocks/restaurants (ingest/sources/census_geocode.py; cached, incremental;
+#                                            unmatched keys retried after 90 days)
+#   4. full dbt build + source freshness    (tests run here; failures fail the job)
+#
+# Usage: bin/refresh-denton        (run inside the repo's mise env: `mise exec -- bin/refresh-denton`)
+# Scheduled by ~/.config/systemd/user/datalake-denton.timer; logs: journalctl --user -u datalake-denton
+set -uo pipefail
+cd "$(dirname "$0")/.."
+
+# one run at a time (a manual run and the timer must not interleave writes to the manifest)
+exec 9>"${LAKE_ROOT:-./data}/.refresh-denton.lock"
+flock -n 9 || { echo "refresh-denton: another run is in progress"; exit 0; }
+
+status=0
+step() { echo; echo "=== $(date -Is) $*"; }
+
+step "ingest denton"
+uv run python -m ingest.sources.denton || { echo "WARN: some Denton files failed to land"; status=1; }
+
+step "build geocode requests"
+(cd transform && uv run dbt build -s +int_geocode_requests --quiet) || { echo "ERROR: staging build failed"; exit 1; }
+
+step "geocode new addresses"
+uv run python -m ingest.sources.census_geocode --retry-unmatched 90 || { echo "WARN: geocoder errors (will retry next run)"; status=1; }
+
+step "dbt build"
+(cd transform && uv run dbt build) || status=1
+
+step "source freshness"
+(cd transform && uv run dbt source freshness) || { echo "WARN: a source is stale"; status=1; }
+
+step "done (status=$status)"
+exit $status

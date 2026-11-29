@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: stg_census__geocodes
+    description: >
+      One trusted geocode per key under the pinned rule version and Census benchmark.
+      is_usable excludes non-matches and matches whose street direction differs from the input.
+    columns:
+      - name: geocode_key
+        tests: [unique, not_null]
+      - name: match_status
+        tests:
+          - accepted_values: {arguments: {values: [Match, No_Match, Tie]}}
+      - name: confidence
+        tests:
+          - accepted_values: {arguments: {values: [high, medium, rejected, none]}}
+      - name: latitude
+        tests:
+          - dbt_utils_range: {arguments: {min_value: 32.9, max_value: 33.5}}
+      - name: longitude
+        tests:
+          - dbt_utils_range: {arguments: {min_value: -97.5, max_value: -96.8}}
