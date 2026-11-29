@@ -1,0 +1,15 @@
+version: 2
+models:
+  - name: stg_fred__coffee_prices
+    description: Monthly coffee prices by bean, long format.
+    columns:
+      - name: price_id
+        tests: [unique, not_null]
+      - name: month
+        tests: [not_null]
+      - name: bean
+        tests:
+          - not_null
+          - accepted_values: {arguments: {values: [arabica, robusta]}}
+      - name: price_usd_cents_lb
+        tests: [not_null]

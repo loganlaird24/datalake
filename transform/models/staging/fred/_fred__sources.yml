@@ -1,0 +1,11 @@
+version: 2
+sources:
+  - name: fred
+    description: Federal Reserve Economic Data (St. Louis Fed). Public, no API key.
+    meta:
+      external_location: >-
+        read_csv('{{ env_var("LAKE_ROOT") }}/raw/fred/{name}/*/*.csv',
+        union_by_name=true, filename=true)
+    tables:
+      - name: coffee_prices
+        description: IMF monthly coffee prices, one CSV per series (wide, 2 columns each).

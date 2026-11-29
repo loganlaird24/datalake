@@ -1,0 +1,28 @@
+name: datalake
+version: "0.1.0"
+profile: datalake
+config-version: 2
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+
+vars:
+  lake_root: "{{ env_var('LAKE_ROOT', '../data') }}"
+
+models:
+  datalake:
+    staging:
+      +schema: staging
+      +materialized: external      # Parquet in $LAKE_ROOT/lake/staging/
+    marts:
+      +schema: marts
+      +materialized: table         # DuckDB tables (published to the site)
+    private:                       # personal data: never runs in CI (--exclude tag:private)
+      +tags: ["private"]
+      staging:
+        +schema: private_staging
+        +materialized: external
+      marts:
+        +schema: private_marts
+        +materialized: table

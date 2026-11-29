@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# wh — "wake the warehouse": open warehouse.duckdb with raw_<source>__<dataset> views
+# registered over every landed dataset. Usage: wh [--cli]   (default: harlequin if installed)
+set -euo pipefail
+cd "$(dirname "$0")/.."
+LAKE_ROOT="${LAKE_ROOT:-$PWD/data}"
+DB="$LAKE_ROOT/warehouse.duckdb"
+mkdir -p "$LAKE_ROOT"
+
+# Build CREATE VIEW statements for each raw/<source>/<dataset> (public + private).
+sql="CREATE SCHEMA IF NOT EXISTS raw;"
+for base in "$LAKE_ROOT/raw" "$LAKE_ROOT/private/raw"; do
+  [[ -d "$base" ]] || continue
+  for ds in "$base"/*/*/; do
+    [[ -d "$ds" ]] || continue
+    src=$(basename "$(dirname "$ds")"); name=$(basename "$ds")
+    f=$(find "$ds" -type f | head -1); [[ -n "$f" ]] || continue
+    case "${f##*.}" in
+      csv|tsv|txt) reader="read_csv('$ds*/*.${f##*.}', union_by_name=true, filename=true, strict_mode=false)";;
+      json|jsonl|ndjson) reader="read_json_auto('$ds*/*.${f##*.}', union_by_name=true, filename=true)";;
+      parquet) reader="read_parquet('$ds*/*.parquet', union_by_name=true, filename=true)";;
+      *) continue;;
+    esac
+    sql+="CREATE OR REPLACE VIEW raw.${src}__${name} AS SELECT * FROM $reader;"
+  done
+done
+[[ -f "$LAKE_ROOT/_manifest/ingestions.parquet" ]] && \
+  sql+="CREATE OR REPLACE VIEW raw._manifest AS SELECT * FROM read_parquet('$LAKE_ROOT/_manifest/ingestions.parquet');"
+
+duckdb "$DB" -c "$sql" >/dev/null
+
+if [[ "${1:-}" != "--cli" ]] && command -v harlequin >/dev/null; then
+  exec harlequin "$DB"
+fi
+exec duckdb "$DB"

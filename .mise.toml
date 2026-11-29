@@ -1,0 +1,10 @@
+[tools]
+python = "3.12"
+uv = "latest"
+duckdb = "latest"
+
+[env]
+LAKE_ROOT = "{{ config_root }}/data"
+DBT_PROFILES_DIR = "{{ config_root }}/transform"
+_.path = "{{ config_root }}/bin"
+_.python.venv = { path = ".venv", create = true }

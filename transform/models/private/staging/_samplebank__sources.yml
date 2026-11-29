@@ -1,0 +1,13 @@
+version: 2
+sources:
+  - name: samplebank
+    description: Synthetic bank export (stands in for a real one, e.g. chase). Private namespace.
+    meta:
+      external_location: >-
+        read_csv('{{ env_var("LAKE_ROOT") }}/private/raw/samplebank/{name}/*/*.csv',
+        union_by_name=true, filename=true, all_varchar=true, strict_mode=false)
+    tables:
+      - name: transactions
+        loaded_at_field: "strptime(\"Posting Date\", '%m/%d/%Y')"
+        freshness:
+          warn_after: {count: 45, period: day}

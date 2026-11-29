@@ -1,0 +1,21 @@
+version: 2
+models:
+  - name: stg_samplebank__transactions
+    columns:
+      - name: transaction_id
+        tests: [unique, not_null]
+      - name: posted_on
+        tests: [not_null]
+      - name: amount
+        tests: [not_null]
+  - name: dim_category
+    columns:
+      - name: category
+        tests: [unique, not_null]
+  - name: fct_transactions
+    columns:
+      - name: transaction_id
+        tests: [unique, not_null]
+      - name: category
+        tests:
+          - relationships: {arguments: {to: ref('dim_category'), field: category}}

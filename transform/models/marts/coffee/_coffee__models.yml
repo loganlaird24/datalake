@@ -1,0 +1,7 @@
+version: 2
+models:
+  - name: fct_coffee_prices_monthly
+    description: One row per month with arabica and robusta prices (US cents/lb).
+    columns:
+      - name: month
+        tests: [unique, not_null]
