@@ -9,12 +9,22 @@ test-paths: ["tests"]
 
 vars:
   lake_root: "{{ env_var('LAKE_ROOT', '../data') }}"
+  # which geocoder results staging trusts; must match ingest/sources/census_geocode.py
+  geocode_rule_version: v3
+  geocode_benchmark: Public_AR_ACS2026
+
+seeds:
+  datalake:
+    +schema: reference
 
 models:
   datalake:
     staging:
       +schema: staging
       +materialized: external      # Parquet in $LAKE_ROOT/lake/staging/
+    intermediate:
+      +schema: intermediate
+      +materialized: external      # Parquet; read by ingest scripts (e.g. the geocoder)
     marts:
       +schema: marts
       +materialized: table         # DuckDB tables (published to the site)

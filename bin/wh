@@ -14,9 +14,12 @@ for base in "$LAKE_ROOT/raw" "$LAKE_ROOT/private/raw"; do
   for ds in "$base"/*/*/; do
     [[ -d "$ds" ]] || continue
     src=$(basename "$(dirname "$ds")"); name=$(basename "$ds")
-    f=$(find "$ds" -type f | head -1); [[ -n "$f" ]] || continue
-    case "${f##*.}" in
-      csv|tsv|txt) reader="read_csv('$ds*/*.${f##*.}', union_by_name=true, filename=true, strict_mode=false)";;
+    f=$(find "$ds" -type f -print -quit); [[ -n "$f" ]] || continue
+    ext="${f##*.}"; [[ "$f" == *.csv.gz ]] && ext="csv.gz"
+    case "$ext" in
+      # Denton's gzipped CSVs mix CRLF/LF line endings, so pin the dialect and read as text
+      csv.gz) reader="read_csv('$ds*/*.csv.gz', union_by_name=true, filename='_src_file', strict_mode=false, all_varchar=true, header=true, delim=',', quote='\"')";;
+      csv|tsv|txt) reader="read_csv('$ds*/*.$ext', union_by_name=true, filename=true, strict_mode=false)";;
       json|jsonl|ndjson) reader="read_json_auto('$ds*/*.${f##*.}', union_by_name=true, filename=true)";;
       parquet) reader="read_parquet('$ds*/*.parquet', union_by_name=true, filename=true)";;
       *) continue;;

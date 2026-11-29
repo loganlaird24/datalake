@@ -1,0 +1,115 @@
+version: 2
+
+models:
+  # ---------------------------------------------------------------- public safety
+  - name: fct_crime_incidents
+    description: >
+      One row per Denton PD incident, 2009-12 to today. Offense standardized to NIBRS naming.
+      Coordinates are hundred-block level (Census interpolation at mid-block), never exact.
+    columns:
+      - name: incident_id
+        tests: [unique, not_null]
+      - name: offense_id
+        tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_crime_offense'), field: offense_id}}
+      - name: location_id
+        tests:
+          - relationships: {arguments: {to: ref('dim_crime_location'), field: location_id}}
+      - name: crime_against
+        tests:
+          - accepted_values: {arguments: {values: [Person, Property, Society, Unknown]}}
+      - name: geocode_confidence
+        tests:
+          - accepted_values:
+              arguments: {values: [high, medium, rejected, none, not_geocoded]}
+
+  - name: dim_crime_offense
+    columns:
+      - name: offense_id
+        tests: [unique, not_null]
+      - name: offense
+        tests: [unique, not_null]
+
+  - name: dim_crime_location
+    description: One row per hundred-block with Census coordinates where usable.
+    columns:
+      - name: location_id
+        tests: [unique, not_null]
+      - name: block_address
+        tests: [unique, not_null]
+
+  - name: agg_crime_monthly
+    description: Incidents per month x offense group. Current month is partial.
+
+  # ---------------------------------------------------------------- health
+  - name: dim_restaurant
+    description: One row per food establishment permit with latest grade and coordinates.
+    columns:
+      - name: permit_no
+        tests: [unique, not_null]
+      - name: coordinate_source
+        tests:
+          - accepted_values: {arguments: {values: [city, census_geocoder]}}
+
+  - name: fct_health_inspections
+    description: One row per inspection with change vs. the restaurant's previous inspection.
+    columns:
+      - name: inspection_id
+        tests: [unique, not_null]
+      - name: permit_no
+        tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_restaurant'), field: permit_no}}
+
+  # ---------------------------------------------------------------- development
+  - name: fct_building_permits
+    description: >
+      Permits issued 2020 onward. Sum construction_value (building permits only), not job_value:
+      ancillary permits repeat whole-project values.
+    columns:
+      - name: permit_no
+        tests: [unique, not_null]
+      - name: sector
+        tests:
+          - accepted_values: {arguments: {values: [Residential, Commercial, Other]}}
+
+  # ---------------------------------------------------------------- finance
+  - name: fct_budget_vs_actual
+    description: Operating budget vs actual by FY, fund, business unit, account group. Amounts positive.
+    columns:
+      - name: fiscal_year
+        tests: [not_null]
+
+  - name: fct_city_spending
+    description: >
+      All vendor payments (checks/ACH, wires) and p-card transactions. P-card clearing wires are
+      excluded to avoid double counting. FY2025 checks are missing at the source (the city
+      published the wire file in their place).
+    columns:
+      - name: spend_id
+        tests: [unique, not_null]
+      - name: channel
+        tests:
+          - accepted_values: {arguments: {values: [check_ach, wire, pcard]}}
+
+  - name: fct_payroll_periods
+    description: Payroll totals per biweekly pay period. FY2025 is published empty by the city.
+    columns:
+      - name: paid_on
+        tests: [unique, not_null]
+
+  # ---------------------------------------------------------------- environment
+  - name: fct_watershed_daily
+    description: Daily water quality per monitoring site, 2014-2017.
+
+  # ---------------------------------------------------------------- court
+  - name: fct_traffic_cases
+    description: >
+      Municipal court traffic cases, latest status, no defendant identifiers. Complete from
+      2021-02; earlier years only include cases that closed later.
+    config:
+      tags: [private_raw]
+    columns:
+      - name: case_id
+        tests: [unique, not_null]

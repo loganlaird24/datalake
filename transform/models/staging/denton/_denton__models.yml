@@ -1,0 +1,102 @@
+version: 2
+
+models:
+  - name: stg_denton__crime_incidents
+    description: Denton PD incidents from both eras (2009-12 .. today), normalized addresses.
+    columns:
+      - name: incident_id
+        tests: [unique, not_null]
+      - name: era
+        tests:
+          - accepted_values: {arguments: {values: [historic, current]}}
+      - name: occurred_at
+        tests: [not_null]
+      - name: address_quality
+        description: block | street_only | intersection | suppressed | out_of_city | missing
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [block, street_only, intersection, suppressed, out_of_city, missing]
+      - name: offense_key
+        description: >
+          Upper-cased raw offense label. A few historic values are free text (incident
+          descriptions, an exact address). Do not publish; marts carry the mapped offense only.
+
+  - name: stg_denton__health_inspections
+    description: One row per inspection (permit x date), deduplicated from a fanned-out source.
+    columns:
+      - name: inspection_id
+        tests: [unique, not_null]
+      - name: permit_no
+        tests: [not_null]
+      - name: inspected_on
+        tests: [not_null]
+      - name: score
+        tests:
+          - dbt_utils_range: {arguments: {min_value: 0, max_value: 100}}
+      - name: grade
+        tests:
+          - accepted_values: {arguments: {values: [A, B, C, F]}}
+
+  - name: stg_denton__restaurants
+    description: One row per food establishment permit; attributes are the most common published variant.
+    columns:
+      - name: permit_no
+        tests: [unique, not_null]
+
+  - name: stg_denton__building_permits
+    columns:
+      - name: permit_no
+        tests: [unique, not_null]
+      - name: issued_on
+        tests: [not_null]
+
+  - name: stg_denton__building_releases
+    columns:
+      - name: release_id
+        tests: [unique, not_null]
+
+  - name: stg_denton__budget_actuals
+    columns:
+      - name: budget_line_id
+        tests: [unique, not_null]
+      - name: account_type
+        tests:
+          - accepted_values: {arguments: {values: [Revenue, Expense]}}
+
+  - name: stg_denton__vendor_payments
+    columns:
+      - name: payment_id
+        tests: [unique, not_null]
+      - name: payment_method
+        tests:
+          - accepted_values: {arguments: {values: [check_ach, wire]}}
+
+  - name: stg_denton__pcard_transactions
+    description: Purchasing-card transactions. Cardholder names are not carried.
+    columns:
+      - name: pcard_txn_id
+        tests: [unique, not_null]
+
+  - name: stg_denton__payroll_costs
+    columns:
+      - name: paid_on
+        tests: [unique, not_null]
+
+  - name: stg_denton__watershed_readings
+    columns:
+      - name: reading_id
+        tests: [unique, not_null]
+
+  - name: stg_denton__traffic_cases
+    description: >
+      Municipal court traffic cases, latest status per docket. Reads the private raw namespace but
+      carries no defendant identifiers (see assert_no_pii_columns).
+    config:
+      tags: [private_raw]
+    columns:
+      - name: docket_no
+        tests: [unique, not_null]
+      - name: violation_at
+        tests: [not_null]
