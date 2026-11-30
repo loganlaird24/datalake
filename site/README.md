@@ -17,6 +17,7 @@ npm install
 npm run sources     # query the warehouse -> .evidence/template/static/data (Parquet)
 npm run dev         # http://localhost:3000, hot reload
 npm run build:strict  # static site in build/, fails on any query/component error
+npm run deploy        # upload build/ to Cloudflare Pages project brewed-insights-lab
 ```
 
 Build the warehouse first (`cd transform && dbt build`). The connector opens it **read-only**.

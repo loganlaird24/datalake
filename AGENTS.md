@@ -25,5 +25,6 @@ changing things.
 ```bash
 cd transform && dbt build --exclude tag:private     # models + tests
 cd site && npm run sources && npm run build:strict  # site (postbuild externalizes DuckDB-WASM)
+cd site && npm run deploy                           # upload build/ to Cloudflare Pages (needs wrangler login)
 mise exec -- bin/refresh-denton                     # full Denton refresh
 ```
