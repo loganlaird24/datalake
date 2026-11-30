@@ -72,6 +72,12 @@ systemctl --user list-timers datalake-denton.timer   # next scheduled run
 journalctl --user -u datalake-denton -e              # last run's log
 ```
 
+## Showcase site
+
+`site/` is the public Evidence site (Brewed Insights Lab): coffee-market dashboard built from
+`marts.fct_coffee_prices_monthly`. Only tables listed in `site/sources/lake/*.sql` are published.
+See [`site/README.md`](site/README.md).
+
 ## Conventions
 
 | Thing | Rule |
