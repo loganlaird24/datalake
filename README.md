@@ -44,7 +44,7 @@ daily by a systemd timer: `bin/refresh-denton` → land changed files → geocod
 
 | Domain | Marts | Notes |
 |---|---|---|
-| Public safety | `fct_crime_incidents`, `dim_crime_offense`, `dim_crime_location`, `agg_crime_monthly` | 175k incidents, 2009 to today; two source eras unioned; offenses mapped to NIBRS (`seeds/denton_offense_map.csv`); ~96% of block addresses geocoded |
+| Public safety | `fct_crime_incidents`, `dim_crime_offense`, `dim_crime_location`, `agg_crime_monthly` | 175k incidents, 2009 to today; two source eras unioned; offenses mapped to NIBRS (`seeds/denton_offense_map.csv`), then to 8 `crime_category` groups on FBI definitions (`seeds/nibrs_crime_categories.csv`); ~96% of block addresses geocoded |
 | Health | `dim_restaurant`, `fct_health_inspections` | source repeats each inspection ~150x; staging collapses 391k rows to ~2.6k inspections |
 | Development | `fct_building_permits` | sum `construction_value`, not `job_value` (ancillary permits repeat whole-project values) |
 | Finance | `fct_budget_vs_actual`, `fct_city_spending`, `fct_payroll_periods` | FY2025 check register is missing at the source (wire file published in its place) |
@@ -71,6 +71,12 @@ mise exec -- bin/refresh-denton                      # run the whole pipeline no
 systemctl --user list-timers datalake-denton.timer   # next scheduled run
 journalctl --user -u datalake-denton -e              # last run's log
 ```
+
+## Showcase site
+
+`site/` is the public Evidence site (Brewed Insights Lab): a coffee-market dashboard and a Denton
+crime explorer (animated category map, trends, seasonality). Only tables listed in `site/sources/lake/*.sql` are published.
+See [`site/README.md`](site/README.md).
 
 ## Conventions
 

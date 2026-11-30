@@ -1,0 +1,7 @@
+# The lakehouse warehouse, opened READ_ONLY by the connector.
+# filename is relative to this directory. Override in CI with
+#   EVIDENCE_SOURCE__lake__filename=/abs/path/warehouse.duckdb
+name: lake
+type: duckdb
+options:
+  filename: ../../../data/warehouse.duckdb
