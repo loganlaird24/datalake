@@ -5,8 +5,10 @@
   "scripts": {
     "prebuild": "rm -rf build",
     "build": "evidence build",
+    "postbuild": "node scripts/externalize-duckdb-wasm.mjs",
     "prebuild:strict": "rm -rf build",
     "build:strict": "evidence build:strict",
+    "postbuild:strict": "node scripts/externalize-duckdb-wasm.mjs",
     "dev": "evidence dev --open /",
     "sources": "evidence sources",
     "sources:strict": "evidence sources --strict",

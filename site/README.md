@@ -63,6 +63,16 @@ in any page.
 - **Don't use `rows=all` on `DataTable`.** `rows` is parsed as a number; use an explicit count.
 - **A grouped `DataTable` (`groupBy`) inside `<Details>` froze the page.** Avoid that combination.
 - `npm run build` doesn't clear `build/`; the `prebuild` scripts do it so stale bundles don't pile up.
-- **Deploy blocker for step 11:** the DuckDB-WASM files in `build/_app/immutable/assets/` are
-  34 MB and 39 MB, over Cloudflare Pages' 25 MiB per-file limit. Needs a workaround (e.g. serve
-  them from a CDN or R2) before the first deploy.
+
+## Cloudflare's 25 MiB file limit
+
+Cloudflare Pages (and Workers static assets) reject any file over 25 MiB. DuckDB-WASM's engine
+files are 34 MB (`duckdb-eh.wasm`) and 39 MB (`duckdb-mvp.wasm`), and every interactive page
+needs one. `scripts/externalize-duckdb-wasm.mjs` runs after each build (`postbuild`): it points
+those two URLs at jsDelivr's copy of the exact installed `@duckdb/duckdb-wasm` version (the
+same bytes Vite would copy), deletes the local files, and fails the build if any file is still
+over 25 MiB. The build drops from ~97 MB to ~27 MB.
+
+Trade-off: interactive queries depend on jsDelivr being up (pages still render their
+pre-built results without it). If that becomes a problem, host the two files in Cloudflare R2
+and change the URL in the script.
