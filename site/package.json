@@ -3,7 +3,9 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
+    "prebuild": "rm -rf build",
     "build": "evidence build",
+    "prebuild:strict": "rm -rf build",
     "build:strict": "evidence build:strict",
     "dev": "evidence dev --open /",
     "sources": "evidence sources",
@@ -15,8 +17,14 @@
   },
   "type": "module",
   "dependencies": {
+    "@deck.gl/aggregation-layers": "^9.4.2",
+    "@deck.gl/core": "^9.4.2",
+    "@deck.gl/extensions": "^9.4.2",
+    "@deck.gl/layers": "^9.4.2",
+    "@deck.gl/mapbox": "^9.4.2",
     "@evidence-dev/core-components": "^5.4.2",
     "@evidence-dev/duckdb": "^2.0.1",
-    "@evidence-dev/evidence": "^40.1.8"
+    "@evidence-dev/evidence": "^40.1.8",
+    "maplibre-gl": "^5.24.1"
   }
 }

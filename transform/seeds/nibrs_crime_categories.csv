@@ -1,0 +1,63 @@
+offense,crime_category,fbi_crime_class
+Aggravated Assault,Violent crime,violent
+Murder & Nonnegligent Manslaughter,Violent crime,violent
+Rape,Violent crime,violent
+Robbery,Violent crime,violent
+Sexual Assault With An Object,Violent crime,violent
+Sodomy,Violent crime,violent
+Burglary/Breaking & Entering,Burglary,property
+All Other Larceny,Larceny-theft,property
+Pocket-picking,Larceny-theft,property
+Purse-snatching,Larceny-theft,property
+Shoplifting,Larceny-theft,property
+Theft From Building,Larceny-theft,property
+Theft From Coin-Operated Machine,Larceny-theft,property
+Theft From Motor Vehicle,Larceny-theft,property
+Theft of Motor Vehicle Parts/Accessories,Larceny-theft,property
+Motor Vehicle Theft,Motor vehicle theft,property
+Fondling,Other crimes against persons,
+"Human Trafficking, Commercial Sex Acts",Other crimes against persons,
+"Human Trafficking, Involuntary Servitude",Other crimes against persons,
+Incest,Other crimes against persons,
+Intimidation,Other crimes against persons,
+Justifiable Homicide,Other crimes against persons,
+Kidnapping/Abduction,Other crimes against persons,
+Negligent Manslaughter,Other crimes against persons,
+Sex Offense (Unspecified),Other crimes against persons,
+Simple Assault,Other crimes against persons,
+Statutory Rape,Other crimes against persons,
+Arson,Other property crime,property
+Bad Checks,Other property crime,
+Bribery,Other property crime,
+Counterfeiting/Forgery,Other property crime,
+Credit Card/ATM Fraud,Other property crime,
+Destruction/Damage/Vandalism,Other property crime,
+Embezzlement,Other property crime,
+Extortion/Blackmail,Other property crime,
+False Pretenses/Swindle/Confidence Game,Other property crime,
+Hacking/Computer Invasion,Other property crime,
+Identity Theft,Other property crime,
+Impersonation,Other property crime,
+Stolen Property Offenses,Other property crime,
+Welfare Fraud,Other property crime,
+Wire Fraud,Other property crime,
+Driving Under the Influence,Drugs & alcohol,
+Drug Equipment Violations,Drugs & alcohol,
+Drug/Narcotic Violations,Drugs & alcohol,
+Drunkenness,Drugs & alcohol,
+Liquor Law Violations,Drugs & alcohol,
+All Other Offenses,Other / public order,
+Animal Cruelty,Other / public order,
+Assisting or Promoting Prostitution,Other / public order,
+Curfew/Loitering/Vagrancy Violations,Other / public order,
+Disorderly Conduct,Other / public order,
+"Family Offenses, Nonviolent",Other / public order,
+Gambling Equipment Violations,Other / public order,
+Operating/Promoting/Assisting Gambling,Other / public order,
+Peeping Tom,Other / public order,
+Pornography/Obscene Material,Other / public order,
+Prostitution,Other / public order,
+Runaway,Other / public order,
+Trespass of Real Property,Other / public order,
+Unclassified,Other / public order,
+Weapon Law Violations,Other / public order,

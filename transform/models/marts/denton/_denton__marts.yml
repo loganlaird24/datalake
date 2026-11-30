@@ -30,6 +30,21 @@ models:
         tests: [unique, not_null]
       - name: offense
         tests: [unique, not_null]
+      - name: crime_category
+        description: 8 groups on FBI definitions; see seeds/nibrs_crime_categories.csv.
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [Violent crime, Burglary, Larceny-theft, Motor vehicle theft,
+                         Other crimes against persons, Other property crime,
+                         Drugs & alcohol, Other / public order]
+      - name: fbi_crime_class
+        description: FBI violent / property crime (the former UCR Part I offenses); null otherwise.
+        tests:
+          - accepted_values:
+              arguments: {values: [violent, property]}
+              config: {where: "fbi_crime_class is not null"}
 
   - name: dim_crime_location
     description: One row per hundred-block with Census coordinates where usable.
@@ -40,7 +55,10 @@ models:
         tests: [unique, not_null]
 
   - name: agg_crime_monthly
-    description: Incidents per month x offense group. Current month is partial.
+    description: >
+      Incidents per month x offense group x era. Current month is partial. The source system
+      changed on 2019-11-06 (era historic -> current); category mix shifts there are recording
+      changes, so charts should mark the break.
 
   # ---------------------------------------------------------------- health
   - name: dim_restaurant

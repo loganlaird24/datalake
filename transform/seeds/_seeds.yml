@@ -1,0 +1,15 @@
+version: 2
+seeds:
+  - name: denton_offense_map
+    description: Denton PD raw offense labels (both source eras) -> FBI NIBRS offense names.
+  - name: nibrs_crime_categories
+    description: >
+      NIBRS offense -> crime_category (8 groups) and fbi_crime_class. Groups follow FBI
+      definitions: violent crime (murder, rape incl. sodomy / sexual assault with an object,
+      robbery, aggravated assault); burglary, larceny-theft and motor vehicle theft as their own
+      groups; then NIBRS crimes against persons / property / society for everything else, with
+      society split into drugs & alcohol vs other public order. Arson is FBI property crime but
+      too rare to map on its own, so it sits in "Other property crime".
+    columns:
+      - name: offense
+        tests: [unique, not_null]

@@ -29,6 +29,9 @@ nothing else. **Add public marts only** (never `private_*` schemas or `fct_traff
 | Source table | From |
 |---|---|
 | `lake.coffee_prices` | `marts.fct_coffee_prices_monthly` (FRED / IMF) |
+| `lake.denton_crime_incidents` | `marts.fct_crime_incidents`, current records system (2019-11-06+). Block-level points nudged ≤30 m; no incident IDs or raw labels; sex offense and human trafficking locations dropped |
+| `lake.denton_crime_monthly` | `marts.agg_crime_monthly`, full history, by crime category and era |
+| `lake.denton_crime_categories` | `marts.dim_crime_offense` + counts: NIBRS offense → category |
 
 The warehouse path is `sources/lake/connection.yaml` (relative to that folder). In CI, override it
 with `EVIDENCE_SOURCE__lake__filename=/abs/path/warehouse.duckdb`.
@@ -39,3 +42,27 @@ with `EVIDENCE_SOURCE__lake__filename=/abs/path/warehouse.duckdb`.
 |---|---|
 | `/` | `pages/index.md` (placeholder; full landing page is step 10) |
 | `/coffee-markets` | `pages/coffee-markets.md` |
+| `/denton-crime` | `pages/denton-crime.md`: explorer with the animated `<CrimeMap>` plus trend, seasonality, hour × weekday and busiest-block views |
+
+## Custom components
+
+`components/` is copied into the Evidence app (`$lib`), and every `.svelte` file there can be used
+in any page.
+
+- `CrimeMap.svelte`: deck.gl dots / heat map on a MapLibre basemap (CARTO Positron / Dark Matter,
+  following the site theme), with back-to-back time windows (1W–1Y), a slider, play/pause and
+  a category legend for toggling or showing just one. All points load once and the time filter
+  runs on the GPU, so playback stays smooth.
+- `crimeCategories.js`: category order and `[light, dark]` colors, shared by the map and the
+  page's charts (`seriesColors`), so a category keeps its color everywhere.
+
+## Gotchas (Evidence v40)
+
+- **No apostrophes in SQL comments inside pages.** `-- don't ...` in a page query froze the browser
+  tab (the in-page SQL handling treats it as an open string). Source `.sql` files are fine.
+- **Don't use `rows=all` on `DataTable`.** `rows` is parsed as a number; use an explicit count.
+- **A grouped `DataTable` (`groupBy`) inside `<Details>` froze the page.** Avoid that combination.
+- `npm run build` doesn't clear `build/`; the `prebuild` scripts do it so stale bundles don't pile up.
+- **Deploy blocker for step 11:** the DuckDB-WASM files in `build/_app/immutable/assets/` are
+  34 MB and 39 MB, over Cloudflare Pages' 25 MiB per-file limit. Needs a workaround (e.g. serve
+  them from a CDN or R2) before the first deploy.
