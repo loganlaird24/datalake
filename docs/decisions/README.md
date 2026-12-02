@@ -10,6 +10,7 @@ make a choice a future reader (human or agent) would otherwise have to rediscove
 | [0002](0002-duckdb-wasm-from-jsdelivr.md) | DuckDB-WASM engine served from jsDelivr (Cloudflare 25 MiB limit); R2 is the fallback | Accepted |
 | [0003](0003-crime-categories-fbi.md) | Denton crime grouped into 8 categories on FBI definitions | Accepted |
 | [0004](0004-published-crime-data.md) | What Denton crime data the public site may publish | Accepted |
+| [0005](0005-classic-cloudflare-pages.md) | Host on classic Cloudflare Pages (direct upload), not Workers, while DNS is at Porkbun | Accepted |
 
 ## Template
 

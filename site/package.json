@@ -12,7 +12,8 @@
     "dev": "evidence dev --open /",
     "sources": "evidence sources",
     "sources:strict": "evidence sources --strict",
-    "preview": "evidence preview"
+    "preview": "evidence preview",
+    "deploy": "wrangler pages deploy build --project-name brewed-insights-lab --branch main --commit-dirty=true"
   },
   "engines": {
     "node": ">=18.0.0"
@@ -28,5 +29,8 @@
     "@evidence-dev/duckdb": "^2.0.1",
     "@evidence-dev/evidence": "^40.1.8",
     "maplibre-gl": "^5.24.1"
+  },
+  "devDependencies": {
+    "wrangler": "^4.169.1"
   }
 }
