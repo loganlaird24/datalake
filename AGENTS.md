@@ -11,6 +11,8 @@ changing things.
 - **Private data never leaves the laptop.** Nothing under `data/` goes in git;
   `transform/models/private/` (tag `private`) never runs in CI; the site publishes only what
   `site/sources/lake/*.sql` selects. See [decision 0004](docs/decisions/0004-published-crime-data.md).
+  Public dbt docs come only from `bin/build-dbt-docs` (allowlist + leak check); never copy
+  `transform/target/` to the site. See [decision 0006](docs/decisions/0006-public-dbt-docs.md).
 
 ## Where context lives
 - `docs/decisions/`: **why** things are the way they are, the trade-offs, fallback plans. Check
@@ -24,7 +26,8 @@ changing things.
 ## Commands
 ```bash
 cd transform && dbt build --exclude tag:private     # models + tests
-cd site && npm run sources && npm run build:strict  # site (postbuild externalizes DuckDB-WASM)
+cd site && npm run sources && npm run build:strict  # site; regenerates public dbt docs first,
+                                                    #   postbuild externalizes DuckDB-WASM
 cd site && npm run deploy                           # upload build/ to Cloudflare Pages (needs wrangler login)
 mise exec -- bin/refresh-denton                     # full Denton refresh
 ```

@@ -11,6 +11,7 @@ make a choice a future reader (human or agent) would otherwise have to rediscove
 | [0003](0003-crime-categories-fbi.md) | Denton crime grouped into 8 categories on FBI definitions | Accepted |
 | [0004](0004-published-crime-data.md) | What Denton crime data the public site may publish | Accepted |
 | [0005](0005-classic-cloudflare-pages.md) | Host on classic Cloudflare Pages (direct upload), not Workers, while DNS is at Porkbun | Accepted |
+| [0006](0006-public-dbt-docs.md) | Public dbt docs show only published lineage (allowlist + leak check) | Accepted |
 
 ## Template
 

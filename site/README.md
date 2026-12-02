@@ -16,7 +16,9 @@ cd site
 npm install
 npm run sources     # query the warehouse -> .evidence/template/static/data (Parquet)
 npm run dev         # http://localhost:3000, hot reload
-npm run build:strict  # static site in build/, fails on any query/component error
+npm run docs:dbt      # public dbt docs -> static/lakehouse/dbt-docs/ (allowlist + leak check)
+npm run build:strict  # static site in build/, fails on any query/component error;
+                      #   runs docs:dbt first and fails if the docs are missing
 npm run deploy        # upload build/ to Cloudflare Pages project brewed-insights-lab
 ```
 
@@ -41,9 +43,24 @@ with `EVIDENCE_SOURCE__lake__filename=/abs/path/warehouse.duckdb`.
 
 | Route | File |
 |---|---|
-| `/` | `pages/index.md` (placeholder; full landing page is step 10) |
+| `/` | `pages/index.md`: landing page, one card per project with a headline number |
 | `/coffee-markets` | `pages/coffee-markets.md` |
 | `/denton-crime` | `pages/denton-crime.md`: explorer with the animated `<CrimeMap>` plus trend, seasonality, hour × weekday and busiest-block views |
+| `/lakehouse` | `pages/lakehouse.md`: architecture, tools, testing, what is published |
+| `/lakehouse/dbt-docs/` | static file from `bin/build-dbt-docs`, only the published lineage ([decision 0006](../docs/decisions/0006-public-dbt-docs.md)). Link to `.../index.html` with `data-sveltekit-reload` |
+
+## Branding
+
+Matches the main site ([brewed-insights-website](https://github.com/loganlaird24/brewed-insights-website)):
+- Colors in `evidence.config.yaml` come from its CSS variables (espresso, coffee brown, caramel,
+  gold, cream). The chart palette leads with brand rust and was checked for colorblind separation.
+- `static/brand/` holds copies of its logos; `wordmark-{light,dark}.svg` are generated from them
+  (cup + "Brewed Insights Lab" in the main site's font stack). `static/icon.svg`, `favicon.ico`,
+  `apple-touch-icon.png` and `icon-{192,512}.png` replace Evidence's icons.
+- `pages/+layout.svelte` sets the wordmark and GitHub link and adds a "← brewedinsights.me" back
+  link above every page (Evidence's header has no slot for extra links).
+
+If the main site rebrands, update both the config colors and `static/brand/`.
 
 ## Custom components
 

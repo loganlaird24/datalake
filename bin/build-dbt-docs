@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""build-dbt-docs: public dbt docs for the showcase site, limited to published lineage.
+
+`dbt docs generate` always writes every model into manifest.json, including private and court
+models and absolute paths from this laptop. So this script generates the full docs, then
+rebuilds them from an allowlist:
+
+  1. keep the models, seeds and sources upstream of the marts the site publishes
+     (PUBLISHED_MARTS, matching site/sources/lake/*.sql), plus tests that touch only those;
+  2. keep only the macros those nodes use (and dbt's built-in ones);
+  3. strip absolute paths;
+  4. inline the result into one static HTML page (what `dbt docs generate --static` does);
+  5. refuse to write anything if a blocked term or an unexpected model survives.
+
+Output: site/static/lakehouse/dbt-docs/index.html (served at /lakehouse/dbt-docs/).
+Usage (inside the repo's mise env): mise exec -- bin/build-dbt-docs
+See docs/decisions/0006-public-dbt-docs.md.
+"""
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+TRANSFORM = ROOT / "transform"
+RAW = TRANSFORM / "target" / "docs-raw"
+OUT = ROOT / "site" / "static" / "lakehouse" / "dbt-docs" / "index.html"
+
+# The marts behind site/sources/lake/*.sql. Add one here when a new table is published.
+PUBLISHED_MARTS = [
+    "fct_coffee_prices_monthly",
+    "fct_crime_incidents",
+    "agg_crime_monthly",
+    "dim_crime_offense",
+]
+
+# Must never appear in the published docs (case-insensitive).
+BLOCKED = [str(Path.home()), "/home/", "loganlaird", "private", "samplebank",
+           "traffic", "court", "payroll", "pcard"]
+
+
+def dbt(*args):
+    return subprocess.run(["dbt", *args], cwd=TRANSFORM, check=True,
+                          capture_output=True, text=True).stdout
+
+
+def allowed_ids():
+    selector = " ".join(f"+{m}" for m in PUBLISHED_MARTS)
+    out = dbt("ls", "-q", "--select", selector, "--resource-type", "model", "seed", "source",
+              "--output", "json", "--output-keys", "unique_id")
+    return {json.loads(line)["unique_id"] for line in out.splitlines() if line.startswith("{")}
+
+
+def used_macros(nodes, macros, project):
+    keep, todo = set(), [m for n in nodes for m in n.get("depends_on", {}).get("macros", [])]
+    while todo:
+        mid = todo.pop()
+        if mid in keep or mid not in macros:
+            continue
+        keep.add(mid)
+        todo += macros[mid].get("depends_on", {}).get("macros", [])
+    # dbt and adapter macros are generic and public; the project's own only if used
+    return {mid for mid, m in macros.items() if m["package_name"] != project} | keep
+
+
+def prune(manifest, catalog, keep):
+    project = manifest["metadata"]["project_name"]
+    nodes = manifest["nodes"]
+    for nid, n in nodes.items():
+        if n["resource_type"] in ("test", "unit_test") and n["depends_on"]["nodes"] \
+                and set(n["depends_on"]["nodes"]) <= keep:
+            keep = keep | {nid}
+    manifest["nodes"] = {k: v for k, v in nodes.items() if k in keep}
+    manifest["sources"] = {k: v for k, v in manifest["sources"].items() if k in keep}
+    kept = list(manifest["nodes"].values()) + list(manifest["sources"].values())
+    mkeep = used_macros(kept, manifest["macros"], project)
+    manifest["macros"] = {k: v for k, v in manifest["macros"].items() if k in mkeep}
+    for key in ("exposures", "metrics", "groups", "selectors", "disabled", "group_map",
+                "saved_queries", "semantic_models", "unit_tests", "functions"):
+        if key in manifest:
+            manifest[key] = {}
+    for key in ("parent_map", "child_map"):
+        manifest[key] = {k: [x for x in v if x in keep or x in manifest["macros"]]
+                         for k, v in manifest[key].items() if k in keep}
+    for key in ("user_id", "invocation_id", "project_id"):
+        manifest["metadata"][key] = None
+    manifest["metadata"]["env"] = {}
+    catalog["metadata"]["env"] = {}
+    for key in ("nodes", "sources"):
+        catalog[key] = {k: v for k, v in catalog[key].items() if k in keep}
+    catalog["errors"] = None
+    return manifest, catalog, keep
+
+
+def scrub(text):
+    # absolute paths -> repo-relative ("<repo>/data/raw/fred/..." reads clearly in compiled SQL)
+    return text.replace(str(ROOT), "<repo>")
+
+
+def check(manifest, catalog, html_payload, keep):
+    problems = []
+    models = {k for k, v in manifest["nodes"].items() if v["resource_type"] == "model"}
+    extra = models - keep
+    if extra:
+        problems.append(f"unexpected models: {sorted(extra)}")
+    low = html_payload.lower()
+    for term in BLOCKED:
+        for m in re.finditer(re.escape(term.lower()), low):
+            ctx = html_payload[max(0, m.start() - 60): m.end() + 60]
+            problems.append(f"blocked term {term!r}: ...{ctx}...")
+            break
+    return problems
+
+
+def main():
+    print("dbt docs generate (full) ...")
+    dbt("docs", "generate", "--target-path", str(RAW), "-q")
+    keep = allowed_ids()
+    manifest = json.loads((RAW / "manifest.json").read_text())
+    catalog = json.loads((RAW / "catalog.json").read_text())
+    manifest, catalog, keep = prune(manifest, catalog, keep)
+
+    m_json = scrub(json.dumps(manifest))
+    c_json = scrub(json.dumps(catalog))
+    problems = check(json.loads(m_json), json.loads(c_json), m_json + c_json, keep)
+    if problems:
+        print("build-dbt-docs: refusing to publish:", *problems, sep="\n  ", file=sys.stderr)
+        return 1
+
+    template = (RAW / "index.html").read_text()
+    for placeholder in ('"MANIFEST.JSON INLINE DATA"', '"CATALOG.JSON INLINE DATA"'):
+        if template.count(placeholder) != 1:
+            print(f"build-dbt-docs: dbt's index.html changed; {placeholder} not found once",
+                  file=sys.stderr)
+            return 1
+    html = (template.replace('"MANIFEST.JSON INLINE DATA"', m_json)
+                    .replace('"CATALOG.JSON INLINE DATA"', c_json))
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(html)
+    n = sum(v["resource_type"] == "model" for v in manifest["nodes"].values())
+    t = sum(v["resource_type"] == "test" for v in manifest["nodes"].values())
+    print(f"wrote {OUT.relative_to(ROOT)}: {n} models, {len(manifest['sources'])} sources, "
+          f"{t} tests ({len(html) // 1024} KiB)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

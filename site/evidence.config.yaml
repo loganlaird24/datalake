@@ -3,48 +3,29 @@ appearance:
   switcher: true
 
 theme:
+  # Brand colors copied from the main site (github.com/loganlaird24/brewed-insights-website,
+  # CSS vars in index.html): espresso #2C1810, coffee brown #6D4C41, caramel #A67C52,
+  # gold #C9A961, cream #EFEBE9. If the main site rebrands, update these and site/static/brand/.
+  # Chart palette: brand rust first, then distinct hues; checked for colorblind separation
+  # (all adjacent pairs pass) against these base colors in both modes.
   colorPalettes:
     default:
-      light:
-        - "#236aa4"
-        - "#45a1bf"
-        - "#a5cdee"
-        - "#8dacbf"
-        - "#85c7c6"
-        - "#d2c6ac"
-        - "#f4b548"
-        - "#8f3d56"
-        - "#71b9f4"
-        - "#46a485"
-      dark:
-        - "#236aa4"
-        - "#45a1bf"
-        - "#a5cdee"
-        - "#8dacbf"
-        - "#85c7c6"
-        - "#d2c6ac"
-        - "#f4b548"
-        - "#8f3d56"
-        - "#71b9f4"
-        - "#46a485"
+      light: ["#c0703a", "#257de0", "#00a888", "#6a4ce2", "#ee7fac", "#008a17"]
+      dark: ["#d0844e", "#338ced", "#00a888", "#9887ef", "#e24d8b", "#0aac23"]
   colorScales:
     default:
-      light:
-        - "#ADD8E6"
-        - "#00008B"
-      dark:
-        - "#ADD8E6"
-        - "#00008B"
+      light: ["#EFEBE9", "#6D4C41"]
+      dark: ["#3E2723", "#D9BE78"]
   colors:
     primary:
-      light: "#2563eb"
-      dark: "#3b82f6"
+      light: "#6D4C41"
+      dark: "#C9A961"
     accent:
-      light: "#c2410c"
-      dark: "#fdba74"
+      light: "#A67C52"
+      dark: "#D9BE78"
     base:
-      light: "#ffffff"
-      dark: "#09090b"
+      light: "#FCFAF9"
+      dark: "#1A120E"
     info:
       light: "#0284c7"
       dark: "#38bdf8"
