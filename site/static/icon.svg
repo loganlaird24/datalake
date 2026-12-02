@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="3 9 56 56">
+  <style>
+    .cup{fill:#2C1810}.handle{stroke:#2C1810}.bar{fill:#C9A961}
+    @media (prefers-color-scheme: dark){.cup{fill:#EFEBE9}.handle{stroke:#EFEBE9}.bar{fill:#B8925A}}
+  </style>
+  <path class="handle" d="M44 31h3a7.5 7.5 0 0 1 0 15h-3" fill="none" stroke-width="5" stroke-linecap="round"/>
+  <path class="cup" d="M6 28.5A2.5 2.5 0 0 1 8.5 26h33a2.5 2.5 0 0 1 2.5 2.5V37c0 11-8.5 20-19 20S6 48 6 37Z"/>
+  <rect class="bar" x="11" y="39" width="7.5" height="9" rx="2.5"/>
+  <rect class="bar" x="21.25" y="31" width="7.5" height="17" rx="2.5"/>
+  <rect class="bar" x="31.5" y="12" width="7.5" height="36" rx="2.5"/>
+</svg>
