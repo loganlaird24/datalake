@@ -1,0 +1,217 @@
+/*
+  Brewed Insights design system on top of Evidence's layout.
+  The design system's own CSS (tokens, type, components) is linked from static/design-system/
+  in pages/+layout.svelte; this file maps Evidence's shell and components onto those tokens,
+  and adds the few lab-only layout helpers the pages use. Colors here are tokens only.
+  Evidence sets html[data-theme] to light or dark, which is the same switch tokens.css reads.
+*/
+
+/* ---------- type ---------- */
+html,
+body,
+#evidence-main-article,
+.markdown {
+	font-family: var(--bi-font-family-sans);
+}
+code,
+pre,
+kbd {
+	font-family: var(--bi-font-family-mono);
+}
+body {
+	color: var(--bi-text-primary);
+}
+#evidence-main-article {
+	color: var(--bi-text-primary);
+	font-size: var(--bi-type-body-size);
+	line-height: var(--bi-type-body-leading);
+}
+#evidence-main-article h1.title {
+	font-size: var(--bi-type-h1-size);
+	font-weight: var(--bi-type-h1-weight);
+	line-height: var(--bi-type-h1-leading);
+	letter-spacing: var(--bi-type-h1-tracking);
+	color: var(--bi-text-primary);
+	margin-bottom: var(--bi-space-4);
+}
+#evidence-main-article h2.markdown {
+	font-size: var(--bi-type-h2-size);
+	font-weight: var(--bi-type-h2-weight);
+	line-height: var(--bi-type-h2-leading);
+	letter-spacing: var(--bi-type-h2-tracking);
+	color: var(--bi-text-primary);
+	margin-top: var(--bi-layout-section, 3.5rem);
+	margin-bottom: var(--bi-space-3);
+}
+#evidence-main-article h3.markdown {
+	font-size: var(--bi-type-h3-size);
+	font-weight: var(--bi-type-h3-weight);
+	line-height: var(--bi-type-h3-leading);
+	color: var(--bi-text-primary);
+	margin-top: var(--bi-space-7);
+	margin-bottom: var(--bi-space-2);
+}
+#evidence-main-article p.markdown,
+#evidence-main-article li.markdown {
+	color: var(--bi-text-secondary);
+}
+#evidence-main-article strong {
+	color: var(--bi-text-primary);
+}
+#evidence-main-article a.markdown,
+#evidence-main-article p a {
+	color: var(--bi-text-link);
+	text-decoration: underline;
+	text-decoration-thickness: var(--bi-link-underline-thickness);
+	text-underline-offset: var(--bi-link-underline-offset);
+}
+#evidence-main-article a.markdown:hover,
+#evidence-main-article p a:hover {
+	color: var(--bi-text-link-hover);
+	text-decoration-thickness: var(--bi-link-underline-thickness-hover);
+}
+#evidence-main-article code.markdown {
+	background: var(--bi-bg-sunken);
+	border-color: var(--bi-border-subtle);
+	color: var(--bi-text-secondary);
+}
+
+/* ---------- lab page parts ---------- */
+.lab-lede {
+	font-size: var(--bi-type-lede-size);
+	line-height: var(--bi-type-lede-leading);
+	color: var(--bi-text-secondary);
+	max-width: 46rem;
+	margin: 0 0 var(--bi-space-6);
+}
+.lab-lede strong {
+	color: var(--bi-text-primary);
+}
+.lab-stats {
+	display: grid;
+	gap: var(--bi-space-4);
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+	margin: var(--bi-space-5) 0 var(--bi-space-6);
+}
+.lab-stats .bi-stat {
+	background: var(--bi-bg-surface);
+	border-radius: var(--bi-radius-lg);
+	box-shadow: var(--bi-shadow-sm);
+}
+.lab-grid-2 {
+	display: grid;
+	gap: var(--bi-space-5);
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+	align-items: start;
+	margin: var(--bi-space-5) 0;
+}
+.lab-multiples {
+	display: grid;
+	gap: var(--bi-space-4);
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+	margin: var(--bi-space-5) 0;
+}
+.lab-note {
+	font-size: var(--bi-type-body-sm-size);
+	line-height: var(--bi-type-body-sm-leading);
+	color: var(--bi-text-muted);
+}
+.lab-source {
+	margin-top: var(--bi-space-7);
+	padding-top: var(--bi-space-5);
+	border-top: var(--bi-border-width-thin, 1px) solid var(--bi-border-subtle);
+	font-size: var(--bi-type-body-sm-size);
+	color: var(--bi-text-muted);
+}
+.lab-source strong {
+	color: var(--bi-text-secondary);
+}
+
+/* chart cards sit on the page as surfaces, like the main site's cards */
+#evidence-main-article .bi-chart-card {
+	background: var(--bi-bg-surface);
+	border-radius: var(--bi-radius-lg);
+	box-shadow: var(--bi-shadow-sm);
+	margin: var(--bi-space-5) 0;
+}
+#evidence-main-article .lab-grid-2 .bi-chart-card,
+#evidence-main-article .lab-multiples .bi-chart-card {
+	margin: 0;
+}
+#evidence-main-article .bi-chart-card.bi-card--flat {
+	background: transparent;
+	box-shadow: none;
+	padding: 0;
+}
+#evidence-main-article .bi-chart-card__title {
+	margin: 0;
+}
+.lab-chart-host {
+	min-width: 0;
+}
+/* hold the plot's space until charts.js draws, so the page doesn't jump */
+.lab-chart-host:empty {
+	min-height: calc(var(--bi-chart-height-md) + 2.75rem);
+}
+.lab-chart-host.lab-chart-sm:empty {
+	min-height: calc(var(--bi-chart-height-sm) + 2.75rem);
+}
+.lab-chart-host.lab-chart-lg:empty {
+	min-height: calc(var(--bi-chart-height-lg) + 2.75rem);
+}
+.lab-chart-empty {
+	margin: 0;
+	color: var(--bi-text-muted);
+	font-size: var(--bi-type-body-sm-size);
+}
+.lab-card__body {
+	min-width: 0;
+}
+.lab-card__body .w-full {
+	margin: 0 !important;
+}
+
+/* tables */
+.lab-table {
+	margin: var(--bi-space-5) 0;
+	padding: var(--bi-space-4) var(--bi-space-5);
+	background: var(--bi-bg-surface);
+	border-radius: var(--bi-radius-lg);
+	box-shadow: var(--bi-shadow-sm);
+}
+.lab-table .bi-table-wrap--scroll {
+	--bi-table-max-height: 26rem;
+}
+.lab-table .lab-wrap {
+	white-space: normal;
+	min-width: 16rem;
+}
+.lab-table__source {
+	margin: var(--bi-space-3) 0 0;
+	font-size: var(--bi-type-caption-size);
+	color: var(--bi-text-muted);
+}
+#evidence-main-article .lab-table caption {
+	text-align: left;
+}
+
+/* Evidence's own heatmaps and inputs inside the design system */
+#evidence-main-article .lab-card__body .chart-footer {
+	display: none;
+}
+/* Evidence's base color is the card surface (evidence.config.yaml), so charts blend into
+   cards; the page shell gets the page color instead. */
+html,
+html body,
+html body .sticky.bg-base-100 {
+	background-color: var(--bi-bg-page);
+}
+html body .sticky.bg-base-100 {
+	--tw-shadow-color: var(--bi-bg-page);
+}
+header.fixed {
+	background-color: color-mix(in srgb, var(--bi-bg-page) 90%, transparent);
+}
+#evidence-main-article .lab-card__body .bg-base-100 {
+	background-color: transparent;
+}

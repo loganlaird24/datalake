@@ -49,30 +49,54 @@ with `EVIDENCE_SOURCE__lake__filename=/abs/path/warehouse.duckdb`.
 | `/lakehouse` | `pages/lakehouse.md`: architecture, tools, testing, what is published |
 | `/lakehouse/dbt-docs/` | static file from `bin/build-dbt-docs`, only the published lineage ([decision 0006](../docs/decisions/0006-public-dbt-docs.md)). Link to `.../index.html` with `data-sveltekit-reload` |
 
-## Branding
+## Design system
 
-Matches the main site ([brewed-insights-website](https://github.com/loganlaird24/brewed-insights-website)):
-- Colors in `evidence.config.yaml` come from its CSS variables (espresso, coffee brown, caramel,
-  gold, cream). The chart palette leads with brand rust and was checked for colorblind separation.
-- `static/brand/` holds copies of its logos; `wordmark-{light,dark}.svg` are generated from them
-  (cup + "Brewed Insights Lab" in the main site's font stack). `static/icon.svg`, `favicon.ico`,
-  `apple-touch-icon.png` and `icon-{192,512}.png` replace Evidence's icons.
-- `pages/+layout.svelte` sets the wordmark and GitHub link and adds a "← brewedinsights.me" back
-  link above every page (Evidence's header has no slot for extra links).
+The site uses the Brewed Insights design system from the main site
+([brewed-insights-website](https://github.com/loganlaird24/brewed-insights-website),
+`design-system/`), so lab pages look like the rest of brewedinsights.me. See
+[decision 0007](../docs/decisions/0007-design-system-on-the-lab-site.md).
 
-If the main site rebrands, update both the config colors and `static/brand/`.
+- `static/design-system/` is a **copy** of its built files (tokens, Figtree and IBM Plex Mono,
+  component CSS, `numbers.js`, `charts.js`, `cards.js`, `tables.js`). Don't edit it. To update:
+  build the design system in that repo, then
+  `node scripts/sync-design-system.mjs [path/to/brewed-insights-website/design-system]`
+  (default: a sibling checkout). The script also regenerates `components/designTokens.js`.
+  Then check `evidence.config.yaml`'s colors against `designTokens.js` (the comment there says
+  which token each comes from).
+- `pages/+layout.svelte` links the CSS; `components/lab.css` maps Evidence's shell (fonts,
+  headings, page background) onto the tokens. Use tokens (`var(--bi-…)`) for any new color,
+  size or space.
+- Evidence's `base` color is the card surface, so its charts blend into cards; the page
+  background comes from `lab.css`.
+- `static/brand/` holds copies of the main site's logos; `wordmark-{light,dark}.svg` are generated
+  from them. `static/icon.svg`, `favicon.ico`, `apple-touch-icon.png` and `icon-{192,512}.png`
+  replace Evidence's icons. `pages/+layout.svelte` also adds the "← brewedinsights.me" back link
+  (Evidence's header has no slot for extra links).
+
+Restyling needs no data rebuild: `npm run sources` caches the Parquet in `.evidence/`, and
+`npm run build:strict` reuses it.
 
 ## Custom components
 
 `components/` is copied into the Evidence app (`$lib`), and every `.svelte` file there can be used
 in any page.
 
+- `BiChart.svelte`: an Evidence query drawn by the design system's `charts.js` (line, column,
+  bar) in a chart card: title that states the finding, subtitle, source, table view. Wide data
+  (`y={['a', 'b']}`) or long data (`series=col`). Options pass through to charts.js.
+- `BiMultiples.svelte`: one small `BiChart` per value of a column (small multiples).
+- `BiTable.svelte`: a query as a design system table (`tables.js`): one scale per column, unit
+  in the header, inline bars, sorting, a totals row.
+- `StatTile.svelte`: a stat tile with a change label (IBCS: "+4.3% vs PY").
+- `ChartCard.svelte`: the chart card frame around anything else (Evidence heatmaps, the map).
 - `CrimeMap.svelte`: deck.gl dots / heat map on a MapLibre basemap (CARTO Positron / Dark Matter,
   following the site theme), with back-to-back time windows (1W–1Y), a slider, play/pause and
   a category legend for toggling or showing just one. All points load once and the time filter
   runs on the GPU, so playback stays smooth.
-- `crimeCategories.js`: category order and `[light, dark]` colors, shared by the map and the
-  page's charts (`seriesColors`), so a category keeps its color everywhere.
+- `crimeCategories.js`: category order, palette slots and `[light, dark]` colors
+  (`viz.categorical.1-8` in category order), shared by the map and the charts, so a category
+  keeps its color everywhere.
+- `designSystem.js`: loads the design system scripts on demand; `designTokens.js` is generated.
 
 ## Gotchas (Evidence v40)
 

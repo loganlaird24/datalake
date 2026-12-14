@@ -4,10 +4,15 @@ description: Where and when Denton police incidents happen, by crime category, s
 ---
 
 <script>
-	import { CATEGORIES, COLORS } from '$lib/crimeCategories.js';
-	// Evidence charts take [light, dark] color pairs and switch with the theme
-	const diverging = [['#2370cd', '#338ced'], ['#efefef', '#383838'], ['#ec4647', '#eb6263']];
-	const sequential = [['#cce3fd', '#0e3d7e'], ['#0e3d7e', '#9dc8f7']];
+	import { CATEGORIES, SLOTS } from '$lib/crimeCategories.js';
+	import { TOKENS } from '$lib/designTokens.js';
+	const SOURCE = 'City of Denton open data, police incidents';
+	// Evidence charts take [light, dark] color pairs and switch with the theme.
+	// Diverging: the design system cool arm below the baseline, its neutral mid, the warm arm above.
+	const diverging = [TOKENS['viz.diverging.cool-4'], TOKENS['viz.diverging.cool-2'], TOKENS['viz.diverging.mid'], TOKENS['viz.diverging.warm-2'], TOKENS['viz.diverging.warm-4']];
+	// Sequential: the caramel magnitude ramp, light to dark (dark mode flips so low values recede).
+	const sequential = [TOKENS['viz.sequential.caramel.1'], TOKENS['viz.sequential.caramel.5'], TOKENS['viz.sequential.caramel.9']];
+	const RECORDS_SWITCH = [{ x: 'Nov 2019', text: 'New records system' }];
 </script>
 
 ```sql map_points
@@ -31,18 +36,21 @@ select distinct crime_category, crime_category_order
 from lake.denton_crime_categories
 ```
 
+<p class="lab-lede">
 Every incident Denton police have published since late 2019, plotted at its block. Pick a time
 window, drag the slider or press play, and click categories to hide them or show only one.
-
-<CrimeMap data={map_points} height={580}/>
-
-<p class="text-sm text-base-content-muted">
-<Value data={coverage} column=mapped fmt="#,##0"/> of <Value data={coverage} column=incidents fmt="#,##0"/>
-incidents (<Value data={coverage} column=mapped_share fmt="pct0"/>) from
-<Value data={coverage} column=first_day fmt="mmm d, yyyy"/> to <Value data={coverage} column=last_day fmt="mmm d, yyyy"/>
-have a location. Dots sit at the block, not the address, and are nudged up to 30 m so incidents on
-the same block don't hide each other. Sex offense locations are withheld by the city and never appear.
 </p>
+
+<ChartCard title="Where incidents happen" subtitle="Police incidents by block and crime category · one time window at a time" source={SOURCE}>
+    <CrimeMap data={map_points} height={580}/>
+    <span slot="foot">
+        <Value data={coverage} column=mapped fmt="#,##0"/> of <Value data={coverage} column=incidents fmt="#,##0"/>
+        incidents (<Value data={coverage} column=mapped_share fmt="pct0"/>) from
+        <Value data={coverage} column=first_day fmt="mmm d, yyyy"/> to <Value data={coverage} column=last_day fmt="mmm d, yyyy"/>
+        have a location. Dots sit at the block, not the address, and are nudged up to 30 m so incidents on
+        the same block don't hide each other. Sex offense locations are withheld by the city and never appear.
+    </span>
+</ChartCard>
 
 ## Trends and patterns
 
@@ -68,25 +76,45 @@ group by month, crime_category, crime_category_order
 order by month, crime_category_order
 ```
 
-### Incidents per month since 2010
+```sql monthly_total
+select month, sum(incidents) as incidents
+from lake.denton_crime_monthly
+where not is_partial_month
+  and month >= '2010-01-01'
+  and crime_category in ${inputs.category.value}
+group by month
+order by month
+```
 
-<AreaChart
-    data={monthly}
+<BiChart
+    data={monthly_total}
     x=month
     y=incidents
-    series=crime_category
-    seriesOrder={CATEGORIES}
-    seriesColors={COLORS}
-    yAxisTitle="Incidents"
-    chartAreaHeight={300}
->
-    <ReferenceLine x="2019-11-01" label="New records system" hideValue=true/>
-</AreaChart>
+    names={{ incidents: 'Incidents' }}
+    size="lg"
+    annotations={RECORDS_SWITCH}
+    title="Incidents per month since 2010"
+    subtitle="Police incidents in the selected categories, per month · complete months only"
+    note="The records system changed in November 2019; compare like with like on either side of it."
+    source={SOURCE}
+/>
 
 The city switched records systems in November 2019. Some categories jump or drop around that
 line because offenses started being recorded differently, not because crime changed: "all other
 offenses" roughly triples, and drunkenness fades out, with none recorded after 2021. Compare like
 with like on either side of it.
+
+<BiMultiples
+    data={monthly}
+    facet=crime_category
+    facetOrder={CATEGORIES}
+    colors={SLOTS}
+    x=month
+    y=incidents
+    chart={{ area: true, endLabels: true }}
+/>
+
+<p class="lab-note">One chart per category, each with its own scale: compare shapes, not heights.</p>
 
 ```sql yoy
 with bounds as (select max(month) as current_month from lake.denton_crime_monthly),
@@ -107,18 +135,32 @@ from counts
 order by crime_category_order
 ```
 
+```sql yoy_total
+select sum(last_12) as last_12, sum(prior_12) as prior_12, sum(last_12) / sum(prior_12) - 1 as change
+from ${yoy}
+```
+
 ### Last 12 months vs the 12 before
 
-_<Value data={yoy} column=window_start fmt="mmm yyyy"/> to <Value data={yoy} column=window_end fmt="mmm yyyy"/>,
+<p class="lab-note">
+<Value data={yoy} column=window_start fmt="mmm yyyy"/> to <Value data={yoy} column=window_end fmt="mmm yyyy"/>,
 compared with the same months a year earlier. The latest weeks are usually a little low, because reports
-are added late._
+are added late.
+</p>
 
-<DataTable data={yoy} totalRow=true rows=10>
-    <Column id=crime_category title="Category" totalAgg="All categories"/>
-    <Column id=last_12 title="Last 12 months" fmt="#,##0"/>
-    <Column id=prior_12 title="Prior 12 months" fmt="#,##0"/>
-    <Column id=change title="Change" contentType=delta fmt="pct0" downIsGood=true totalAgg=weightedMean weightCol=prior_12/>
-</DataTable>
+<BiTable
+    data={yoy}
+    totalData={yoy_total}
+    totalLabel="All selected"
+    title="Change in incidents, last 12 months vs the 12 before"
+    subtitle="Police incidents per category · a fall is good"
+    columns={[
+        { id: 'crime_category', title: 'Category' },
+        { id: 'last_12', title: 'Last 12 months', format: 'number', decimals: 0, scale: 'none' },
+        { id: 'prior_12', title: 'Prior 12 months', format: 'number', decimals: 0, scale: 'none' },
+        { id: 'change', title: 'Change', format: 'change', decimals: 1, bars: true, better: 'down' }
+    ]}
+/>
 
 ```sql seasonality
 with monthly as (
@@ -144,10 +186,12 @@ order by crime_category_order, month_num
 
 ### Seasonality
 
-Incidents per day in each month (2020–2025), relative to that category's own average across the
-year: red months run above average, blue months below. 1.10 means 10% busier than a typical month.
-Hover a cell for its value.
-
+<ChartCard
+    title="Which months run busy or quiet, category by category"
+    subtitle="Incidents per day in each month vs that category's own yearly average · 2020–2025"
+    note="Warm cells run above average, blue cells below. 1.10 means 10% busier than a typical month. Hover a cell for its value."
+    source={SOURCE}
+>
 <Heatmap
     data={seasonality}
     x=month_name
@@ -163,6 +207,7 @@ Hover a cell for its value.
     cellHeight={28}
     leftPadding={60}
 />
+</ChartCard>
 
 ```sql hourly
 select
@@ -179,9 +224,12 @@ order by weekday_num, hour
 
 ### Day of week and hour
 
-Incidents since November 2019 by the hour they occurred. Incidents logged at exactly midnight are
-left out: that is where the system puts unknown times.
-
+<ChartCard
+    title="When incidents happen in the week"
+    subtitle="Incidents since November 2019 by weekday and the hour they occurred"
+    note="Incidents logged at exactly midnight are left out: that is where the system puts unknown times."
+    source={SOURCE}
+>
 <Heatmap
     data={hourly}
     x=hour
@@ -193,6 +241,7 @@ left out: that is where the system puts unknown times.
     colorScale={sequential}
     cellHeight={24}
 />
+</ChartCard>
 
 ```sql blocks
 with bounds as (select max(occurred_on) as last_day from lake.denton_crime_incidents)
@@ -214,11 +263,16 @@ limit 15
 Blocks on Loop 288 and University Drive lead, mostly for theft and shoplifting. A single block
 can hold one large property, like a big store or an apartment complex, that generates many reports.
 
-<DataTable data={blocks} rows=15>
-    <Column id=block title="Block"/>
-    <Column id=incidents title="Incidents" contentType=bar fmt="#,##0"/>
-    <Column id=top_offense title="Most common offense"/>
-</DataTable>
+<BiTable
+    data={blocks}
+    title="The 15 blocks with the most incidents"
+    subtitle="Police incidents in the selected categories, last 365 days"
+    columns={[
+        { id: 'block', title: 'Block' },
+        { id: 'incidents', title: 'Incidents', format: 'number', decimals: 0, scale: 'none', bars: true },
+        { id: 'top_offense', title: 'Most common offense' }
+    ]}
+/>
 
 ## About this data
 
@@ -243,11 +297,18 @@ separate. Everything else uses the FBI's split into crimes against persons, prop
 with society divided into drugs & alcohol and other public-order offenses. Arson counts as an
 FBI property crime but is too rare to map on its own, so it sits in "Other property crime".
 
-<DataTable data={category_offenses} rows=10 wrapTitles=true>
-    <Column id=crime_category title="Category"/>
-    <Column id=offenses title="NIBRS offenses, most common first" wrap=true/>
-    <Column id=incidents title="Incidents since 2010" fmt="#,##0"/>
-</DataTable>
+<BiTable
+    data={category_offenses}
+    title="NIBRS offenses in each category"
+    subtitle="Most common first · all incidents since 2010"
+    columns={[
+        { id: 'crime_category', title: 'Category' },
+        { id: 'offenses', title: 'NIBRS offenses, most common first', wrap: true },
+        { id: 'incidents', title: 'Incidents', format: 'number' }
+    ]}
+/>
+
+<div class="lab-source">
 
 - **Source:** City of Denton open data portal, police incident records: one export for
   2009–2019 and one for November 2019 onward. Offense labels from both are mapped to FBI NIBRS
@@ -259,3 +320,5 @@ FBI property crime but is too rare to map on its own, so it sits in "Other prope
   plus human trafficking incidents, are dropped here too.
 - **Reporting lag:** the most recent week or two fill in as reports are added.
 - **Pipeline:** `ingest/sources/denton.py` → `stg_denton__crime_incidents` → `fct_crime_incidents` (dbt) → this page.
+
+</div>
