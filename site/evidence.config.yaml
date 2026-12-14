@@ -3,41 +3,45 @@ appearance:
   switcher: true
 
 theme:
-  # Brand colors copied from the main site (github.com/loganlaird24/brewed-insights-website,
-  # CSS vars in index.html): espresso #2C1810, coffee brown #6D4C41, caramel #A67C52,
-  # gold #C9A961, cream #EFEBE9. If the main site rebrands, update these and site/static/brand/.
-  # Chart palette: brand rust first, then distinct hues; checked for colorblind separation
-  # (all adjacent pairs pass) against these base colors in both modes.
+  # Colors come from the Brewed Insights design system (brewed-insights-website/design-system,
+  # dist/tokens.json; a copy lives in static/design-system/). Keep them in step with it: after
+  # scripts/sync-design-system.mjs, update any value here that changed.
+  #   colorPalettes: viz.categorical.1-8 (assign in order; never skip or cycle)
+  #   colorScales:   viz.sequential.caramel.1 to .9
+  #   base:          bg.surface (charts draw their background in it, so it matches the cards;
+  #                  components/lab.css paints the page itself in bg.page)
+  #   primary: text.link   accent: action.primary.bg (crema)
+  #   info/positive/warning/negative: status.*.solid
   colorPalettes:
     default:
-      light: ["#c0703a", "#257de0", "#00a888", "#6a4ce2", "#ee7fac", "#008a17"]
-      dark: ["#d0844e", "#338ced", "#00a888", "#9887ef", "#e24d8b", "#0aac23"]
+      light: ["#934F07", "#1F6CB0", "#54A058", "#984F92", "#856300", "#0D9293", "#B33736", "#8C7BDA"]
+      dark: ["#A45804", "#2672B7", "#60AD64", "#B86DB1", "#BE9011", "#0F9999", "#BA3E3C", "#9887E8"]
   colorScales:
     default:
-      light: ["#EFEBE9", "#6D4C41"]
-      dark: ["#3E2723", "#D9BE78"]
+      light: ["#FEE9D4", "#46321D"]
+      dark: ["#46321D", "#FEE9D4"]
   colors:
     primary:
-      light: "#6D4C41"
-      dark: "#C9A961"
+      light: "#755533"
+      dark: "#DEB58C"
     accent:
-      light: "#A67C52"
-      dark: "#D9BE78"
+      light: "#C9A961"
+      dark: "#C9A961"
     base:
-      light: "#FCFAF9"
-      dark: "#1A120E"
+      light: "#FFFFFF"
+      dark: "#1F1713"
     info:
-      light: "#0284c7"
-      dark: "#38bdf8"
+      light: "#4180BD"
+      dark: "#6CB2F8"
     positive:
-      light: "#16a34a"
-      dark: "#4ade80"
+      light: "#4C8D4F"
+      dark: "#78C17A"
     warning:
-      light: "#f8c900"
-      dark: "#fbbf24"
+      light: "#A5700B"
+      dark: "#E19D2C"
     negative:
-      light: "#dc2626"
-      dark: "#f87171"
+      light: "#C15550"
+      dark: "#FE827A"
 
 plugins:
   components:

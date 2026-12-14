@@ -20,6 +20,9 @@ changing things.
   record when you make a choice like that.
 - `site/README.md`: how the Evidence site works, its custom components, and v40 gotchas (e.g.
   no apostrophes in page SQL comments; they freeze the page).
+- The site follows the Brewed Insights design system (a vendored copy in
+  `site/static/design-system/`, decision 0007). Draw charts with `BiChart`/`BiTable`/`StatTile`
+  and use `--bi-*` tokens, not new hex values. Restyling needs no data rebuild.
 - Roadmap: phases and steps are tracked outside the repo by the owner; ask if a step's scope
   is unclear.
 
